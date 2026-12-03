@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LOCH Fit PRO</title>
+<meta name="theme-color" content="#e8eaed" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LOCH Fit PRO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="setup">
+
+<main>
+  <!-- INICIO -->
+  <section id="setup" class="screen">
+    <header class="bar">
+      <div class="brand" aria-label="LOCH Fit">LOCH<i></i>FIT</div>
+      <div class="tools">
+        <div class="sexsw" role="group" aria-label="Figura de los ejercicios"></div>
+        <button id="voice" class="iconbtn" type="button" aria-pressed="true" aria-label="Voz: activada"></button>
+        <button id="sound" class="iconbtn" type="button" aria-pressed="true" aria-label="Sonido y vibración: activados"></button>
+      </div>
+    </header>
+
+    <div id="resumeBar" class="resume" hidden>
+      <div class="rt"><small class="k" style="opacity:0.85">Entrenamiento en curso</small><b id="resumeTitle" style="display:block;font-family:var(--disp);font-size:1.2rem;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere"></b></div>
+      <div class="ra"><button id="resumeGo" class="rbtn" type="button">Seguir</button><button id="resumeDrop" class="rx" type="button" aria-label="Descartar sesión">✕</button></div>
+    </div>
+
+    <button id="streakCard" class="streak" type="button" aria-label="Ver historial"></button>
+
+    <div class="tabs" role="tablist">
+      <button id="tabQ" type="button" role="tab" aria-selected="true">Rápido</button>
+      <button id="tabR" type="button" role="tab" aria-selected="false">Rutinas</button>
+    </div>
+
+    <div id="paneQ" class="pane" role="tabpanel">
+      <div class="tabs t3" id="qmodes" role="tablist" aria-label="Modo de temporizador">
+        <button id="qm-int" type="button" role="tab" data-qm="int" aria-selected="true">Intervalos</button>
+        <button id="qm-emom" type="button" role="tab" data-qm="emom" aria-selected="false">EMOM</button>
+        <button id="qm-amrap" type="button" role="tab" data-qm="amrap" aria-selected="false">AMRAP</button>
+      </div>
+      <div class="board" aria-live="polite">
+        <span class="k">Duración total</span>
+        <span class="big" id="total">00:00</span>
+        <span class="sum" id="summary"></span>
+      </div>
+      <div class="presets" id="presets" role="group" aria-label="Rutinas rápidas"></div>
+      <div class="grid" id="grid"></div>
+      <button id="start" class="cta" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Empezar
+      </button>
+      <p class="hint">La pantalla se mantiene encendida mientras entrenas.</p>
+    </div>
+
+    <div id="paneR" class="pane" role="tabpanel" hidden>
+      <div class="hd">Rutina de hoy · duración</div>
+      <div class="durs" id="durs" role="group" aria-label="Duración"></div>
+      <div class="durs" id="wsRow" role="group" aria-label="Calentar y estirar"></div>
+      <div class="rlist" id="todayList"></div>
+      <div class="durs" id="soloRow"><button class="chip" type="button" data-solo="warm">Solo calentar</button><button class="chip" type="button" data-solo="stretch">Solo estirar</button></div>
+      <div class="hd">Mi equipo en casa</div>
+      <div class="eqbox" id="eqBox"></div>
+      <div class="hd">Programa de semanas</div>
+      <div class="rlist" id="progBox"></div>
+      <div class="hd">Paquetes</div>
+      <div class="rlist" id="packList"></div>
+      <div class="hd">Mis rutinas</div>
+      <div class="rlist" id="rlist"></div>
+      <button id="newR" class="add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva rutina</button>
+      <button id="restore" class="link" type="button">Restaurar rutinas de la semana</button>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editor" class="screen" hidden>
+    <header class="bar2">
+      <button id="edBack" class="iconbtn" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl">Rutina</div>
+      <div class="sexsw" role="group" aria-label="Figura de los ejercicios"></div>
+    </header>
+    <input id="rname" class="rname-in" maxlength="28" autocomplete="off" aria-label="Nombre de la rutina" placeholder="Nombre de la rutina">
+    <div class="board small" aria-live="polite">
+      <span class="k">Duración total</span>
+      <span class="big" id="edTotal">00:00</span>
+      <span class="sum" id="edSum"></span>
+    </div>
+    <div class="top2" id="top2"></div>
+    <div class="rows" id="rows"></div>
+    <button id="addEx" class="add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir ejercicio</button>
+    <div class="sticky">
+      <button id="edStart" class="cta" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Empezar</button>
+    </div>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+      <button id="shareR" class="link" type="button">Compartir</button>
+      <button id="dup" class="link" type="button">Duplicar</button>
+      <button id="del" class="link" type="button">Eliminar rutina</button>
+    </div>
+  </section>
+
+  <!-- SELECTOR -->
+  <section id="picker" class="screen" hidden>
+    <header class="bar2">
+      <button id="pkBack" class="iconbtn" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl" id="pkTitle">Elegir ejercicio</div>
+      <div class="sexsw" role="group" aria-label="Figura de los ejercicios"></div>
+    </header>
+    <input id="pkSearch" class="search-in" type="search" placeholder="Buscar ejercicio..." aria-label="Buscar ejercicio">
+    <div class="presets" id="groups" role="group" aria-label="Grupos"></div>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="hist" class="screen" hidden>
+    <header class="bar2">
+      <button id="hsBack" class="iconbtn" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl">Historial</div>
+    </header>
+    <div class="streak" id="hsStreak"></div>
+    <div class="goalrow"><span class="k">Meta semanal</span><span class="gc"><button id="goalM" class="iconbtn" type="button" aria-label="Menos días">−</button><span class="gv" id="goalV"></span><button id="goalP" class="iconbtn" type="button" aria-label="Más días">+</button></span></div>
+    <div class="calhd">
+      <button id="calPrev" class="iconbtn" type="button" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl" id="calTitle"></div>
+      <button id="calNext" class="iconbtn" type="button" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="caldet" id="calDetail" hidden></div>
+    <div class="hstats" id="hsStats"></div>
+    <div class="hd">Minutos por semana</div>
+    <div class="hbars"><div class="bars" id="hsBars"></div><div class="lbl" id="hsLbl"></div></div>
+    <div class="hd">Récords (toca para ver gráfica)</div>
+    <div class="prl" id="hsPR"></div>
+    <div class="hd">Respaldo de datos</div>
+    <div class="bk"><button id="bkOut" class="sec" type="button">Exportar</button><button id="bkIn" class="sec" type="button">Importar</button><input id="bkFile" type="file" accept="application/json,.json"></div>
+    <div class="hnote" id="bkNote"></div>
+  </section>
+
+  <!-- ENTRENANDO -->
+  <section id="run" class="screen" hidden>
+    <div class="rbar">
+      <div><span class="k" id="lblA">Serie</span><b id="setTxt">1/5</b></div>
+      <div class="rtools">
+        <button id="swapBtn" class="rtool" type="button" hidden>⇄ Cambiar</button>
+        <button id="lockBtn" class="rtool" type="button" aria-pressed="false" aria-label="Bloquear pantalla">🔓</button>
+      </div>
+      <div><span class="k">Quedan</span><b id="leftTxt">00:00</b></div>
+    </div>
+    <div class="head">
+      <div class="sub k" id="subTxt"></div>
+      <div class="phase" id="phaseName">Trabajo</div>
+    </div>
+    <div class="dial" id="dial" role="timer" aria-label="Tiempo de la fase">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="track" cx="50" cy="50" r="46"/>
+        <circle class="arc" id="arc" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+      </svg>
+      <div class="num" id="num">00</div>
+    </div>
+    <div class="fig" id="fig" hidden role="img" aria-label="Ejercicio">
+      <svg id="figSvg" viewBox="0 0 230 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="figG"></g></svg><span class="mus" id="mus"></span>
+    </div>
+    <button class="tip" id="tipBox" type="button" hidden aria-label="Ver consejos del ejercicio"><span class="tb">💡</span><span class="tt" id="tipTxt"></span><span class="tn" id="tipNum"></span><span class="ti">i</span></button>
+    <button class="logbtn" id="logBtn" type="button" hidden>📝 Registrar peso y reps</button>
+    <button class="amrap-btn" id="amrapBtn" type="button" hidden>+1 Ronda (0)</button>
+    <div class="next" id="nextTxt"></div>
+    <div class="segs" id="segs" aria-hidden="true"></div>
+    <div class="ctrls">
+      <button id="exit" class="sec" type="button"></button>
+      <button id="pause" class="pbtn" type="button" aria-label="Pausar"></button>
+      <button id="skip" class="sec" type="button"></button>
+    </div>
+  </section>
+
+  <!-- MODAL CONSEJOS -->
+  <div class="tipm" id="tipModal" hidden role="dialog" aria-modal="true" aria-labelledby="tipTitle">
+    <div class="tipc">
+      <div class="k">Cómo hacerlo bien</div>
+      <h3 id="tipTitle"></h3>
+      <ol id="tipList"></ol>
+      <div class="tipe"><b>Error común:</b> <span id="tipErr"></span></div>
+      <p class="tipw">Si sientes dolor (no cansancio), detente. Si tienes una lesión o condición de salud, consulta a un médico antes de entrenar.</p>
+      <button id="tipClose" class="cta" type="button">Entendido</button>
+    </div>
+  </div>
+
+  <!-- MODAL REGISTRO -->
+  <div class="tipm" id="logModal" hidden role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="tipc">
+      <div class="k">Registrar serie</div>
+      <h3 id="logTitle"></h3>
+      <div class="logi" id="logInfo"></div>
+      <div class="wchips" id="wChips" hidden></div>
+      <div class="logrow" id="logWeightRow"><span class="k">Peso (kg)</span><div class="logst"><button id="lwM" class="iconbtn" type="button" aria-label="Menos peso">−</button><input id="lw" type="number" inputmode="decimal" min="0" max="500" step="0.5"><button id="lwP" class="iconbtn" type="button" aria-label="Más peso">+</button></div></div>
+      <div class="logrow"><span class="k">Repeticiones</span><div class="logst"><button id="lrM" class="iconbtn" type="button" aria-label="Menos repeticiones">−</button><input id="lr" type="number" inputmode="numeric" min="1" max="999" step="1"><button id="lrP" class="iconbtn" type="button" aria-label="Más repeticiones">+</button></div></div>
+      <div class="logmsg" id="logMsg" role="status"></div>
+      <button id="logSave" class="cta" type="button">Guardar</button>
+      <button id="logClose" class="sec" type="button" style="margin-top:8px;width:100%">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PREVISUALIZACIÓN -->
+  <div class="tipm" id="prevModal" hidden role="dialog" aria-modal="true" aria-labelledby="prevTitle">
+    <div class="tipc">
+      <div class="k" id="prevMeta"></div>
+      <h3 id="prevTitle"></h3>
+      <div class="prevbox"><svg id="prevSvg" viewBox="0 0 230 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="prevG"></g></svg></div>
+      <div class="logi" id="prevMus" style="font-weight:700"></div>
+      <div class="logi" id="prevTips"></div>
+      <button id="prevAdd" class="cta" type="button">Añadir a la rutina</button>
+      <button id="prevClose" class="sec" type="button" style="margin-top:8px;width:100%">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL GRÁFICA PR -->
+  <div class="tipm" id="prModal" hidden role="dialog" aria-modal="true" aria-labelledby="prTitle">
+    <div class="tipc">
+      <div class="k">Progresión</div>
+      <h3 id="prTitle"></h3>
+      <div class="logi" id="prSub"></div>
+      <div class="chartbox"><svg id="prSvg" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
+      <div id="prList" style="margin-bottom:12px"></div>
+      <button id="prClose" class="cta" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <section id="done" class="screen" hidden>
+    <div class="k">Entrenamiento</div>
+    <h2 class="done-title">Completado</h2>
+    <div class="vic" id="vic" role="img" aria-label="Celebración"><svg id="vicSvg" aria-hidden="true"><g id="vicG"></g></svg></div>
+    <div class="stats">
+      <div><span class="k">Tiempo</span><b id="stTotal">00:00</b></div>
+      <div><span class="k" id="stSetsLbl">Series</span><b id="stSets">0</b></div>
+      <div><span class="k">Trabajo</span><b id="stWork">00:00</b></div>
+    </div>
+    <div class="stk" id="stStreak"></div>
+    <div class="badge" id="stBadge" hidden></div>
+    <div class="done-actions">
+      <button id="again" class="cta" type="button">Repetir</button>
+      <button id="change" class="sec" type="button">Cambiar rutina</button>
+    </div>
+  </section>
+</main>
+<div class="sr" id="announce" aria-live="assertive"></div>
+
+<script src="figures.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
