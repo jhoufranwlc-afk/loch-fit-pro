@@ -7,7 +7,7 @@
   var KEY = 'loch-fit-pro-v1', KEY1 = 'loch-timer-v1', KEY_RUN = 'loch-fit-pro-run-v1';
   var st = {
     cfg: { prep: 5, work: 30, rest: 15, sets: 5, emom: 60, rounds: 10, amrap: 600 },
-    qmode: 'int', sound: true, sex: 'm', tab: 'q', routines: null, hist: {}, dur: 30,
+    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', routines: null, hist: {}, dur: 30,
     goal: 4, voice: true, warm: true, stretch: true, logs: {}, prog: null,
     eq: { dumbbells: false, chair: false, wheel: false, rope: false, bar: false, grip: false },
     plates: [2, 2, 3, 3, 5, 5]
@@ -61,7 +61,8 @@
       if (s.qmode === 'int' || s.qmode === 'emom' || s.qmode === 'amrap') st.qmode = s.qmode;
       if (typeof s.sound === 'boolean') st.sound = s.sound;
       if (s.sex === 'm' || s.sex === 'f') st.sex = s.sex;
-      if (s.tab === 'r' || s.tab === 'q') st.tab = s.tab;
+      if (s.tab === 'h' || s.tab === 'q' || s.tab === 'r' || s.tab === 'p') st.tab = s.tab;
+      if (s.rsub === 'mine' || s.rsub === 'prog' || s.rsub === 'pack') st.rsub = s.rsub;
       if (Array.isArray(s.routines)) st.routines = s.routines.map(sanitize);
       if (s.hist && typeof s.hist === 'object') st.hist = s.hist;
       if ([10, 20, 30, 45].indexOf(s.dur) >= 0) st.dur = s.dur;
@@ -382,14 +383,36 @@
     var d = D.defaults(), keep = st.routines.filter(function (r) { return !r.std; });
     st.routines = d.concat(keep); save(); paintRoutines(); paintToday();
   });
+  function setRsub(sub) {
+    st.rsub = sub; save();
+    ['mine', 'prog', 'pack'].forEach(function (k) {
+      $('rs-' + k).setAttribute('aria-selected', String(sub === k));
+    });
+    $('rsubMine').hidden = sub !== 'mine';
+    $('rsubProg').hidden = sub !== 'prog';
+    $('rsubPack').hidden = sub !== 'pack';
+    if (sub === 'mine') paintRoutines();
+    else if (sub === 'prog') paintProg();
+    else if (sub === 'pack') paintPacks();
+  }
+  $('rsub').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rs]'); if (b) setRsub(b.getAttribute('data-rs'));
+  });
   function setTab(t) {
     st.tab = t; save();
-    $('tabQ').setAttribute('aria-selected', String(t === 'q')); $('tabR').setAttribute('aria-selected', String(t === 'r'));
-    $('paneQ').hidden = t !== 'q'; $('paneR').hidden = t !== 'r';
-    if (t === 'r') { paintRoutines(); paintEq(); }
+    ['h', 'q', 'r', 'p'].forEach(function (k) {
+      $('nav' + k.toUpperCase()).setAttribute('aria-selected', String(t === k));
+      $('pane' + k.toUpperCase()).hidden = t !== k;
+    });
+    if (t === 'h') { paintStreak(); paintToday(); }
+    else if (t === 'q') { paintSetup(); }
+    else if (t === 'r') { setRsub(st.rsub); }
+    else if (t === 'p') { paintEq(); paintHist(); }
+    window.scrollTo(0, 0);
   }
-  $('tabQ').addEventListener('click', function () { setTab('q'); });
-  $('tabR').addEventListener('click', function () { setTab('r'); });
+  $('bnav').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nav]'); if (b) setTab(b.getAttribute('data-nav'));
+  });
 
   /* ---------- Editor ---------- */
   function openEditor(r) {
@@ -928,7 +951,8 @@
   $('vic').addEventListener('click', playVictory);
 
   function show(screen) {
-    ['setup', 'editor', 'picker', 'hist', 'run', 'done'].forEach(function (id) { $(id).hidden = id !== screen; });
+    ['setup', 'editor', 'picker', 'run', 'done'].forEach(function (id) { $(id).hidden = id !== screen; });
+    $('bnav').hidden = screen !== 'setup';
     document.body.setAttribute('data-screen', screen);
     if (screen === 'run') startFigLoop();
     if (screen === 'run' || screen === 'done') {
@@ -938,8 +962,7 @@
       var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       $('themeColor').setAttribute('content', dark ? '#0f1218' : '#e8eaed');
     }
-    if (screen === 'setup') { paintSetup(); paintRoutines(); paintStreak(); paintToday(); paintProg(); paintEq(); paintResume(); }
-    if (screen === 'hist') paintHist();
+    if (screen === 'setup') { paintSetup(); paintRoutines(); paintStreak(); paintToday(); paintProg(); paintPacks(); paintEq(); paintHist(); paintResume(); }
     paintSex();
     window.scrollTo(0, 0);
   }
@@ -980,7 +1003,7 @@
     return '<span class="top">' + left + right + '</span><span class="days">' + days + '</span>';
   }
   function paintStreak() { $('streakCard').innerHTML = streakHTML(false); }
-  $('streakCard').addEventListener('click', function () { var n = new Date(); calM = { y: n.getFullYear(), m: n.getMonth() }; selDay = null; show('hist'); });
+  $('streakCard').addEventListener('click', function () { var n = new Date(); calM = { y: n.getFullYear(), m: n.getMonth() }; selDay = null; setTab('p'); });
   var calM = { y: new Date().getFullYear(), m: new Date().getMonth() }, selDay = null;
 
   /* ---------- Registro de peso y repeticiones + gráfica PR ---------- */
@@ -1105,7 +1128,6 @@
   });
   $('calPrev').addEventListener('click', function () { calM.m--; if (calM.m < 0) { calM.m = 11; calM.y--; } selDay = null; paintHist(); });
   $('calNext').addEventListener('click', function () { calM.m++; if (calM.m > 11) { calM.m = 0; calM.y++; } selDay = null; paintHist(); });
-  $('hsBack').addEventListener('click', function () { show('setup'); });
 
   /* ---------- Meta semanal y respaldo ---------- */
   function paintGoal() { $('goalV').textContent = st.goal + (st.goal === 1 ? ' día' : ' días'); }
@@ -1162,11 +1184,19 @@
   });
 
   /* ---------- Rutina de hoy y paquetes ---------- */
+  function stepsMin(arr) {
+    var sec = 0;
+    arr.forEach(function (x) { sec += (x.work + x.rest) * x.sets; });
+    return Math.max(1, Math.round(sec / 60));
+  }
   function paintToday() {
     $('durs').innerHTML = [10, 20, 30, 45].map(function (m) { return '<button class="chip" type="button" data-dur="' + m + '" aria-pressed="' + (st.dur === m) + '">' + m + ' min</button>'; }).join('');
     var r = D.todayRoutine(st.dur, st), seen = {}, uniq = 0;
     r.steps.forEach(function (x) { if (!seen[x.ex]) { seen[x.ex] = 1; uniq++; } });
-    $('wsRow').innerHTML = '<button class="chip" type="button" data-ws="warm" aria-pressed="' + st.warm + '">Calentar</button><button class="chip" type="button" data-ws="stretch" aria-pressed="' + st.stretch + '">Estirar</button>';
+    var wMin = stepsMin(D.warmSteps(st.dur)), sMin = stepsMin(D.stretchSteps(st.dur));
+    $('wsRow').innerHTML =
+      '<button class="chip" type="button" data-ws="warm" aria-pressed="' + st.warm + '">' + (st.warm ? '✓ Calentamiento añadido · ' + wMin + ' min' : '+ Añadir calentamiento') + '</button>' +
+      '<button class="chip" type="button" data-ws="stretch" aria-pressed="' + st.stretch + '">' + (st.stretch ? '✓ Estiramiento añadido · ' + sMin + ' min' : '+ Añadir estiramiento') + '</button>';
     $('todayList').innerHTML = '<div class="rcard"><div class="rmain"><span class="rname">' + esc(r.name) + '</span><span class="rmeta">' + uniq + (uniq === 1 ? ' ejercicio' : ' ejercicios') + ' · ' + Math.round(totalSec(r) / 60) + ' min</span></div>' +
       '<button class="rplay" type="button" data-today="1" aria-label="Empezar ' + esc(r.name) + '">' + ICON.play + '</button></div>';
   }
@@ -1236,6 +1266,7 @@
   $('soloRow').addEventListener('click', function (e) { var b = e.target.closest('[data-solo]'); if (b) begin(soloR(b.getAttribute('data-solo')), 'setup'); });
   $('durs').addEventListener('click', function (e) { var b = e.target.closest('[data-dur]'); if (!b) return; st.dur = +b.getAttribute('data-dur'); save(); paintToday(); });
   $('todayList').addEventListener('click', function (e) { if (e.target.closest('[data-today]')) begin(D.todayRoutine(st.dur, st), 'setup'); });
+  $('todayStart').addEventListener('click', function () { begin(D.todayRoutine(st.dur, st), 'setup'); });
 
   function checkShareHash() {
     if (!location.hash || location.hash.indexOf('#r=') !== 0) return;
@@ -1251,7 +1282,7 @@
     } catch (e) {}
   }
 
-  paintSetup(); paintSex(); paintRoutines(); paintStreak(); paintToday(); paintPacks(); paintProg(); paintEq(); paintResume(); setTab(st.tab);
+  paintSetup(); paintSex(); paintRoutines(); paintStreak(); paintToday(); paintPacks(); paintProg(); paintEq(); paintHist(); paintResume(); setRsub(st.rsub); setTab(st.tab);
   checkShareHash();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

@@ -18,8 +18,8 @@
 <body data-screen="setup">
 
 <main>
-  <!-- INICIO -->
-  <section id="setup" class="screen">
+  <!-- INICIO (CON 4 SECTORES) -->
+  <section id="setup" class="screen has-nav">
     <header class="bar">
       <div class="brand" aria-label="LOCH Fit">LOCH<i></i>FIT</div>
       <div class="tools">
@@ -34,14 +34,24 @@
       <div class="ra"><button id="resumeGo" class="rbtn" type="button">Seguir</button><button id="resumeDrop" class="rx" type="button" aria-label="Descartar sesión">✕</button></div>
     </div>
 
-    <button id="streakCard" class="streak" type="button" aria-label="Ver historial"></button>
-
-    <div class="tabs" role="tablist">
-      <button id="tabQ" type="button" role="tab" aria-selected="true">Rápido</button>
-      <button id="tabR" type="button" role="tab" aria-selected="false">Rutinas</button>
+    <!-- SECTOR 1: HOY -->
+    <div id="paneH" class="pane" role="tabpanel">
+      <button id="streakCard" class="streak" type="button" aria-label="Ver progreso e historial"></button>
+      <div class="hd">Duración de hoy</div>
+      <div class="durs" id="durs" role="group" aria-label="Duración"></div>
+      <div class="wsgrid" id="wsRow" role="group" aria-label="Calentamiento y estiramiento"></div>
+      <div class="rlist" id="todayList"></div>
+      <button id="todayStart" class="cta" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Empezar rutina de hoy
+      </button>
+      <div class="durs" id="soloRow">
+        <button class="chip" type="button" data-solo="warm">Solo calentar</button>
+        <button class="chip" type="button" data-solo="stretch">Solo estirar</button>
+      </div>
     </div>
 
-    <div id="paneQ" class="pane" role="tabpanel">
+    <!-- SECTOR 2: TIMER (RÁPIDO) -->
+    <div id="paneQ" class="pane" role="tabpanel" hidden>
       <div class="tabs t3" id="qmodes" role="tablist" aria-label="Modo de temporizador">
         <button id="qm-int" type="button" role="tab" data-qm="int" aria-selected="true">Intervalos</button>
         <button id="qm-emom" type="button" role="tab" data-qm="emom" aria-selected="false">EMOM</button>
@@ -60,24 +70,70 @@
       <p class="hint">La pantalla se mantiene encendida mientras entrenas.</p>
     </div>
 
+    <!-- SECTOR 3: RUTINAS Y PLANES -->
     <div id="paneR" class="pane" role="tabpanel" hidden>
-      <div class="hd">Rutina de hoy · duración</div>
-      <div class="durs" id="durs" role="group" aria-label="Duración"></div>
-      <div class="durs" id="wsRow" role="group" aria-label="Calentar y estirar"></div>
-      <div class="rlist" id="todayList"></div>
-      <div class="durs" id="soloRow"><button class="chip" type="button" data-solo="warm">Solo calentar</button><button class="chip" type="button" data-solo="stretch">Solo estirar</button></div>
+      <div class="tabs t3" id="rsub" role="tablist" aria-label="Tipo de rutina">
+        <button id="rs-mine" type="button" role="tab" data-rs="mine" aria-selected="true">Mis rutinas</button>
+        <button id="rs-prog" type="button" role="tab" data-rs="prog" aria-selected="false">Programas</button>
+        <button id="rs-pack" type="button" role="tab" data-rs="pack" aria-selected="false">Paquetes</button>
+      </div>
+      <div id="rsubMine" class="subpane">
+        <div class="rlist" id="rlist"></div>
+        <button id="newR" class="add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva rutina</button>
+        <button id="restore" class="link" type="button">Restaurar rutinas de la semana</button>
+      </div>
+      <div id="rsubProg" class="subpane" hidden>
+        <div class="rlist" id="progBox"></div>
+      </div>
+      <div id="rsubPack" class="subpane" hidden>
+        <div class="rlist" id="packList"></div>
+      </div>
+    </div>
+
+    <!-- SECTOR 4: PROGRESO Y EQUIPO -->
+    <div id="paneP" class="pane" role="tabpanel" hidden>
       <div class="hd">Mi equipo en casa</div>
       <div class="eqbox" id="eqBox"></div>
-      <div class="hd">Programa de semanas</div>
-      <div class="rlist" id="progBox"></div>
-      <div class="hd">Paquetes</div>
-      <div class="rlist" id="packList"></div>
-      <div class="hd">Mis rutinas</div>
-      <div class="rlist" id="rlist"></div>
-      <button id="newR" class="add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva rutina</button>
-      <button id="restore" class="link" type="button">Restaurar rutinas de la semana</button>
+      <div class="hd">Racha y meta semanal</div>
+      <div class="streak" id="hsStreak"></div>
+      <div class="goalrow"><span class="k">Meta semanal</span><span class="gc"><button id="goalM" class="iconbtn" type="button" aria-label="Menos días">−</button><span class="gv" id="goalV"></span><button id="goalP" class="iconbtn" type="button" aria-label="Más días">+</button></span></div>
+      <div class="calhd">
+        <button id="calPrev" class="iconbtn" type="button" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="ttl" id="calTitle"></div>
+        <button id="calNext" class="iconbtn" type="button" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="caldet" id="calDetail" hidden></div>
+      <div class="hstats" id="hsStats"></div>
+      <div class="hd">Minutos por semana</div>
+      <div class="hbars"><div class="bars" id="hsBars"></div><div class="lbl" id="hsLbl"></div></div>
+      <div class="hd">Récords (toca para ver gráfica)</div>
+      <div class="prl" id="hsPR"></div>
+      <div class="hd">Respaldo de datos</div>
+      <div class="bk"><button id="bkOut" class="sec" type="button">Exportar</button><button id="bkIn" class="sec" type="button">Importar</button><input id="bkFile" type="file" accept="application/json,.json"></div>
+      <div class="hnote" id="bkNote"></div>
     </div>
   </section>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <nav class="bnav" id="bnav" role="tablist" aria-label="Secciones principales">
+    <button type="button" role="tab" data-nav="h" id="navH" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+      <span>Hoy</span>
+    </button>
+    <button type="button" role="tab" data-nav="q" id="navQ" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg>
+      <span>Timer</span>
+    </button>
+    <button type="button" role="tab" data-nav="r" id="navR" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>Rutinas</span>
+    </button>
+    <button type="button" role="tab" data-nav="p" id="navP" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
+      <span>Progreso</span>
+    </button>
+  </nav>
 
   <!-- EDITOR -->
   <section id="editor" class="screen" hidden>
@@ -115,31 +171,6 @@
     <input id="pkSearch" class="search-in" type="search" placeholder="Buscar ejercicio..." aria-label="Buscar ejercicio">
     <div class="presets" id="groups" role="group" aria-label="Grupos"></div>
     <div class="pgrid" id="pgrid"></div>
-  </section>
-
-  <!-- HISTORIAL -->
-  <section id="hist" class="screen" hidden>
-    <header class="bar2">
-      <button id="hsBack" class="iconbtn" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="ttl">Historial</div>
-    </header>
-    <div class="streak" id="hsStreak"></div>
-    <div class="goalrow"><span class="k">Meta semanal</span><span class="gc"><button id="goalM" class="iconbtn" type="button" aria-label="Menos días">−</button><span class="gv" id="goalV"></span><button id="goalP" class="iconbtn" type="button" aria-label="Más días">+</button></span></div>
-    <div class="calhd">
-      <button id="calPrev" class="iconbtn" type="button" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="ttl" id="calTitle"></div>
-      <button id="calNext" class="iconbtn" type="button" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="cal" id="cal"></div>
-    <div class="caldet" id="calDetail" hidden></div>
-    <div class="hstats" id="hsStats"></div>
-    <div class="hd">Minutos por semana</div>
-    <div class="hbars"><div class="bars" id="hsBars"></div><div class="lbl" id="hsLbl"></div></div>
-    <div class="hd">Récords (toca para ver gráfica)</div>
-    <div class="prl" id="hsPR"></div>
-    <div class="hd">Respaldo de datos</div>
-    <div class="bk"><button id="bkOut" class="sec" type="button">Exportar</button><button id="bkIn" class="sec" type="button">Importar</button><input id="bkFile" type="file" accept="application/json,.json"></div>
-    <div class="hnote" id="bkNote"></div>
   </section>
 
   <!-- ENTRENANDO -->

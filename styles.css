@@ -332,4 +332,23 @@ body[data-phase="rest"] { --hl: #ffd60a; }
 .chartbox svg { width: 100%; height: 120px; display: block; }
 .prevbox { background: rgba(255,255,255,0.06); border-radius: 14px; padding: 10px; margin: 8px 0 12px; display: grid; place-items: center; min-height: 150px; }
 .prevbox svg { width: 100%; height: 150px; color: #fff; }
+.has-nav { padding-bottom: max(88px, calc(74px + env(safe-area-inset-bottom, 0px))); }
+.bnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  background: var(--card); border-top: 1px solid var(--line);
+  padding: 4px max(8px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px));
+}
+.bnav button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; background: transparent; color: var(--muted); border-radius: 10px;
+  padding: 6px 2px; min-height: 52px; font-family: var(--disp); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem;
+}
+.bnav button svg { width: 22px; height: 22px; }
+.bnav button[aria-selected="true"] { color: var(--work); }
+body:not([data-screen="setup"]) .bnav { display: none; }
+.wsgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0; }
+.wsgrid .chip { white-space: normal; line-height: 1.15; padding: 9px 10px; text-align: center; font-size: 0.9rem; }
+.subpane { display: flex; flex-direction: column; gap: 16px; }
 @media (prefers-reduced-motion: reduce) { body, .dial, .sbtn, .cta, .pbtn, .fig { transition: none; } }
