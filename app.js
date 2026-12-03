@@ -7,9 +7,9 @@
   var KEY = 'loch-fit-pro-v1', KEY1 = 'loch-timer-v1', KEY_RUN = 'loch-fit-pro-run-v1';
   var st = {
     cfg: { prep: 5, work: 30, rest: 15, sets: 5, emom: 60, rounds: 10, amrap: 600 },
-    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', routines: null, hist: {}, dur: 30,
+    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', routines: null, custom: null, hist: {}, dur: 30,
     goal: 4, voice: true, warm: true, stretch: true, logs: {}, prog: null,
-    eq: { dumbbells: false, chair: false, wheel: false, rope: false, bar: false, grip: false },
+    eq: { dumbbells: false, chair: false, wheel: false, rope: false, bar: false, grip: false, mat: false, kb: false, bands: false, step: false, vest: false, bench: false, parallettes: false, medball: false },
     plates: [2, 2, 3, 3, 5, 5]
   };
 
@@ -47,6 +47,15 @@
     });
     return r;
   }
+  function cleanCustom(c) {
+    var out = {};
+    for (var d = 0; d < 7; d++) {
+      var src = c && c[d] ? c[d] : {};
+      var tmp = sanitize({ name: 'Día', prep: typeof src.prep === 'number' ? src.prep : 5, rounds: 1, pre: 0, steps: src.steps });
+      out[d] = { rest: !!src.rest, prep: tmp.prep, steps: tmp.steps };
+    }
+    return out;
+  }
   function cleanLog(a) {
     if (!Array.isArray(a)) return [];
     return a.filter(function (x) { return x && typeof x.w === 'number' && typeof x.r === 'number' && typeof x.t === 'number' && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.w >= 0 && x.w <= 500 && x.r >= 1 && x.r <= 999; })
@@ -62,8 +71,9 @@
       if (typeof s.sound === 'boolean') st.sound = s.sound;
       if (s.sex === 'm' || s.sex === 'f') st.sex = s.sex;
       if (s.tab === 'h' || s.tab === 'q' || s.tab === 'r' || s.tab === 'p') st.tab = s.tab;
-      if (s.rsub === 'mine' || s.rsub === 'prog' || s.rsub === 'pack') st.rsub = s.rsub;
+      if (s.rsub === 'custom' || s.rsub === 'mine' || s.rsub === 'prog') st.rsub = s.rsub;
       if (Array.isArray(s.routines)) st.routines = s.routines.map(sanitize);
+      if (s.custom && typeof s.custom === 'object') st.custom = cleanCustom(s.custom);
       if (s.hist && typeof s.hist === 'object') st.hist = s.hist;
       if ([10, 20, 30, 45].indexOf(s.dur) >= 0) st.dur = s.dur;
       if (typeof s.goal === 'number') st.goal = clamp(Math.round(s.goal), 1, 7);
@@ -76,6 +86,7 @@
       if (Array.isArray(s.plates)) st.plates = s.plates.filter(function (n) { return typeof n === 'number' && n > 0 && n <= 50; }).slice(0, 20);
     }
     if (!st.routines) st.routines = D.defaults();
+    if (!st.custom) st.custom = cleanCustom({});
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   load();
@@ -132,9 +143,13 @@
     var sc = el.getAttribute('data-sc');
     if (sc === 'q') return st.cfg;
     if (sc === 't') return ed;
+    if (sc === 'c') return st.custom && st.custom[custDay] ? st.custom[custDay].steps[+el.getAttribute('data-si')] : null;
     return ed ? ed.steps[+el.getAttribute('data-si')] : null;
   }
-  function refresh(el) { if (el.getAttribute('data-sc') === 'q') paintSetup(); else paintEditorValues(); }
+  function refresh(el) {
+    var sc = el.getAttribute('data-sc');
+    if (sc === 'q') paintSetup(); else if (sc === 'c') paintCustomValues(); else paintEditorValues();
+  }
   function bump(el, d) {
     var o = objOf(el); if (!o) return;
     var k = el.getAttribute('data-k'), f = FD[k], v = o[k];
@@ -167,7 +182,8 @@
     if (inp.value === '' || !o) return;
     o[k] = clamp(parseInt(inp.value, 10), f.min, f.max);
     save();
-    if (el.getAttribute('data-sc') === 'q') paintSetup(true); else paintEditorValues(true);
+    var sc = el.getAttribute('data-sc');
+    if (sc === 'q') paintSetup(true); else if (sc === 'c') paintCustomValues(true); else paintEditorValues(true);
   });
   document.addEventListener('focusout', function (e) { if (e.target.classList && e.target.classList.contains('val')) refresh(e.target.closest('.step')); });
   document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('val')) e.target.select(); });
@@ -383,17 +399,114 @@
     var d = D.defaults(), keep = st.routines.filter(function (r) { return !r.std; });
     st.routines = d.concat(keep); save(); paintRoutines(); paintToday();
   });
+  var CUST_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var CUST_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  var CUST_ORDER = [1, 2, 3, 4, 5, 6, 0];
+  var custDay = new Date().getDay(), custOpen = -1, custCopying = false;
+  function customRoutineOf(d) {
+    var day = st.custom[d];
+    return { id: 'custom-' + d, name: 'Personalizado · ' + CUST_NAMES[d], prep: day.prep || 5, rounds: 1, pre: 0, steps: day.steps };
+  }
+  function paintCustomValues(skipInputs) {
+    var day = st.custom[custDay], n = day.steps.length;
+    if (!skipInputs) {
+      document.querySelectorAll('#custRows .step').forEach(function (el) {
+        var o = objOf(el), inp = el.querySelector('.val');
+        if (o && inp && document.activeElement !== inp) inp.value = o[el.getAttribute('data-k')];
+      });
+    }
+    day.steps.forEach(function (s, i) { var rm = $('crm-' + i); if (rm) rm.textContent = rowMeta(s); });
+    $('custDayLbl').textContent = CUST_NAMES[custDay] + ' · Tiempo estimado';
+    if (day.rest) {
+      $('custTotal').textContent = 'Descanso';
+      $('custSum').textContent = 'Día marcado como descanso';
+    } else {
+      var t = totalSec(customRoutineOf(custDay));
+      $('custTotal').textContent = clock(t);
+      $('custSum').textContent = n + (n === 1 ? ' ejercicio' : ' ejercicios') + (n ? ' · incluye descansos automáticos' : '');
+    }
+    $('custRest').setAttribute('aria-pressed', String(day.rest));
+    $('custCopy').disabled = !n;
+    $('custStart').disabled = day.rest || !n;
+  }
+  function paintCustom() {
+    var today = new Date().getDay(), day = st.custom[custDay];
+    $('custDays').innerHTML = CUST_ORDER.map(function (d) {
+      var dd = st.custom[d], cls = (dd.rest ? 'rest ' : dd.steps.length ? 'has ' : '') + (d === today ? 'today' : '');
+      return '<button type="button" role="tab" data-cd="' + d + '" aria-selected="' + (d === custDay) + '" class="' + cls + '"><span>' + CUST_SHORT[d] + '</span><i></i></button>';
+    }).join('');
+    if (custCopying) {
+      $('custCopyRow').hidden = false;
+      $('custCopyRow').innerHTML = CUST_ORDER.map(function (d) {
+        return '<button type="button" data-cp="' + d + '"' + (d === custDay ? ' disabled' : '') + '><span>' + CUST_SHORT[d] + '</span></button>';
+      }).join('');
+    } else { $('custCopyRow').hidden = true; }
+    if (day.rest) {
+      $('custRows').innerHTML = '<div class="empty">Día marcado como descanso.<br>Toca «Día de descanso» para volver a activarlo.</div>';
+    } else if (!day.steps.length) {
+      $('custRows').innerHTML = '<div class="empty">No hay ejercicios para el ' + CUST_NAMES[custDay].toLowerCase() + '.<br>Toca «Añadir ejercicio» para armar este día.</div>';
+    } else {
+      $('custRows').innerHTML = day.steps.map(function (s, i) {
+        var open = i === custOpen, ex = FIG.byId[s.ex], recR = ex ? ex.d[1] : s.rest;
+        var recBar = '<div class="rowrec"><span>Descanso automático rec.: <b>' + recR + ' s</b></span>' +
+          (s.rest !== recR ? '<button type="button" data-crec="' + i + '">Usar ' + recR + ' s</button>' : '') + '</div>';
+        return '<div class="row' + (open ? ' open' : '') + '" data-si="' + i + '">' +
+          '<div class="rowtop"><button class="rowmain" type="button" data-ctog="' + i + '" aria-expanded="' + open + '">' +
+          '<span class="th">' + FIG.thumb(s.ex, st.sex) + '</span>' +
+          '<span class="rt"><b>' + esc(exName(s.ex)) + '</b><i id="crm-' + i + '">' + rowMeta(s) + '</i></span></button>' +
+          '<div class="rowact"><button type="button" data-cup="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + ICON.up + '</button>' +
+          '<button type="button" data-cdn="' + i + '" aria-label="Bajar"' + (i === day.steps.length - 1 ? ' disabled' : '') + '>' + ICON.down + '</button>' +
+          '<button type="button" data-crm="' + i + '" aria-label="Quitar">' + ICON.x + '</button></div></div>' +
+          (open ? '<div class="rowset">' + stepHTML('c', i, 'work', s.work) + stepHTML('c', i, 'rest', s.rest) + stepHTML('c', i, 'sets', s.sets) + recBar + '</div>' : '') +
+          '</div>';
+      }).join('');
+    }
+    paintCustomValues();
+  }
+  $('custDays').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cd]'); if (!b) return;
+    custDay = +b.getAttribute('data-cd'); custOpen = -1; custCopying = false; paintCustom();
+  });
+  $('custRest').addEventListener('click', function () {
+    st.custom[custDay].rest = !st.custom[custDay].rest; custCopying = false; save(); paintCustom();
+  });
+  $('custCopy').addEventListener('click', function () {
+    if (!st.custom[custDay].steps.length) return;
+    custCopying = !custCopying; paintCustom();
+  });
+  $('custCopyRow').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cp]'); if (!b) return;
+    var dest = +b.getAttribute('data-cp');
+    st.custom[dest].rest = false;
+    st.custom[dest].steps = JSON.parse(JSON.stringify(st.custom[custDay].steps));
+    custDay = dest; custOpen = -1; custCopying = false; save(); paintCustom();
+  });
+  $('custRows').addEventListener('click', function (e) {
+    var day = st.custom[custDay]; if (!day) return;
+    var t = e.target.closest('[data-ctog]'), u = e.target.closest('[data-cup]'), d = e.target.closest('[data-cdn]'), x = e.target.closest('[data-crm]'), rc = e.target.closest('[data-crec]');
+    if (t) { var i = +t.getAttribute('data-ctog'); custOpen = custOpen === i ? -1 : i; paintCustom(); }
+    else if (u) { var a = +u.getAttribute('data-cup'); if (a > 0) { var tmp = day.steps[a]; day.steps[a] = day.steps[a - 1]; day.steps[a - 1] = tmp; if (custOpen === a) custOpen = a - 1; else if (custOpen === a - 1) custOpen = a; save(); paintCustom(); } }
+    else if (d) { var b = +d.getAttribute('data-cdn'); if (b < day.steps.length - 1) { var tmp2 = day.steps[b]; day.steps[b] = day.steps[b + 1]; day.steps[b + 1] = tmp2; if (custOpen === b) custOpen = b + 1; else if (custOpen === b + 1) custOpen = b; save(); paintCustom(); } }
+    else if (x) { day.steps.splice(+x.getAttribute('data-crm'), 1); custOpen = -1; save(); paintCustom(); }
+    else if (rc) { var j = +rc.getAttribute('data-crec'), ex = FIG.byId[day.steps[j].ex]; if (ex) { day.steps[j].rest = ex.d[1]; save(); paintCustom(); } }
+  });
+  $('custAdd').addEventListener('click', function () { openPicker('custom'); });
+  $('custStart').addEventListener('click', function () {
+    var day = st.custom[custDay];
+    if (!day.rest && day.steps.length) begin(customRoutineOf(custDay), 'setup');
+  });
   function setRsub(sub) {
+    if (sub !== 'custom' && sub !== 'mine' && sub !== 'prog') sub = 'custom';
     st.rsub = sub; save();
-    ['mine', 'prog', 'pack'].forEach(function (k) {
+    ['custom', 'mine', 'prog'].forEach(function (k) {
       $('rs-' + k).setAttribute('aria-selected', String(sub === k));
     });
+    $('rsubCustom').hidden = sub !== 'custom';
     $('rsubMine').hidden = sub !== 'mine';
     $('rsubProg').hidden = sub !== 'prog';
-    $('rsubPack').hidden = sub !== 'pack';
-    if (sub === 'mine') paintRoutines();
-    else if (sub === 'prog') paintProg();
-    else if (sub === 'pack') paintPacks();
+    if (sub === 'custom') paintCustom();
+    else if (sub === 'mine') paintRoutines();
+    else paintProg();
   }
   $('rsub').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rs]'); if (b) setRsub(b.getAttribute('data-rs'));
@@ -566,6 +679,13 @@
       figState.id = null; show('run'); phaseStarted(false, true); resumeFromModal(); saveRun();
       return;
     }
+    if (pickerMode === 'custom') {
+      var day = st.custom[custDay]; day.rest = false;
+      day.steps.push({ ex: x.id, work: x.d[0], rest: x.d[1], sets: x.d[2] });
+      custOpen = day.steps.length - 1; save(); show('setup'); setTab('r'); setRsub('custom');
+      var crow = document.querySelector('#custRows .row.open'); if (crow && crow.scrollIntoView) crow.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (!ed) return;
     ed.steps.push({ ex: x.id, work: x.d[0], rest: x.d[1], sets: x.d[2] });
     openIdx = ed.steps.length - 1; save(); show('editor'); paintRows(); paintEditorValues();
@@ -578,6 +698,7 @@
   });
   $('pkBack').addEventListener('click', function () {
     if (pickerMode === 'swap' && run) { show('run'); resumeFromModal(); }
+    else if (pickerMode === 'custom') { show('setup'); setTab('r'); setRsub('custom'); }
     else show('editor');
   });
 
@@ -951,7 +1072,7 @@
   $('vic').addEventListener('click', playVictory);
 
   function show(screen) {
-    ['setup', 'editor', 'picker', 'run', 'done'].forEach(function (id) { $(id).hidden = id !== screen; });
+    ['setup', 'editor', 'picker', 'quick', 'run', 'done'].forEach(function (id) { $(id).hidden = id !== screen; });
     $('bnav').hidden = screen !== 'setup';
     document.body.setAttribute('data-screen', screen);
     if (screen === 'run') startFigLoop();
@@ -962,7 +1083,8 @@
       var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       $('themeColor').setAttribute('content', dark ? '#0f1218' : '#e8eaed');
     }
-    if (screen === 'setup') { paintSetup(); paintRoutines(); paintStreak(); paintToday(); paintProg(); paintPacks(); paintEq(); paintHist(); paintResume(); }
+    if (screen === 'setup') { paintSetup(); paintRoutines(); paintCustom(); paintStreak(); paintToday(); paintProg(); paintPacks(); paintEq(); paintHist(); paintResume(); }
+    if (screen === 'quick') { paintEq(); paintToday(); }
     paintSex();
     window.scrollTo(0, 0);
   }
@@ -1002,7 +1124,11 @@
     var right = full ? '<span><small>Mejor racha</small><b>' + s.best + '</b></span>' : '<span><small>Esta semana</small><b>' + cnt + '/' + st.goal + '</b></span>';
     return '<span class="top">' + left + right + '</span><span class="days">' + days + '</span>';
   }
-  function paintStreak() { $('streakCard').innerHTML = streakHTML(false); }
+  function paintStreak() {
+    var s = streaks(), ws = weekStart(new Date()), cnt = 0;
+    for (var i = 0; i < 7; i++) if (st.hist[dkey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i))]) cnt++;
+    $('streakCard').textContent = '🔥 ' + s.cur + (s.cur === 1 ? ' día' : ' días') + ' · ' + cnt + '/' + st.goal;
+  }
   $('streakCard').addEventListener('click', function () { var n = new Date(); calM = { y: n.getFullYear(), m: n.getMonth() }; selDay = null; setTab('p'); });
   var calM = { y: new Date().getFullYear(), m: new Date().getMonth() }, selDay = null;
 
@@ -1135,7 +1261,7 @@
   $('goalP').addEventListener('click', function () { st.goal = clamp(st.goal + 1, 1, 7); save(); paintGoal(); $('hsStreak').innerHTML = streakHTML(true); });
   $('bkOut').addEventListener('click', function () {
     try {
-      var data = { app: 'loch-fit-pro', v: 3, fecha: dkey(new Date()), hist: st.hist, routines: st.routines, goal: st.goal, dur: st.dur, cfg: st.cfg, logs: st.logs, prog: st.prog, sound: st.sound, voice: st.voice, sex: st.sex, warm: st.warm, stretch: st.stretch, eq: st.eq, plates: st.plates };
+      var data = { app: 'loch-fit-pro', v: 3, fecha: dkey(new Date()), hist: st.hist, routines: st.routines, custom: st.custom, goal: st.goal, dur: st.dur, cfg: st.cfg, logs: st.logs, prog: st.prog, sound: st.sound, voice: st.voice, sex: st.sex, warm: st.warm, stretch: st.stretch, eq: st.eq, plates: st.plates };
       var url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })), a = document.createElement('a');
       a.href = url; a.download = 'loch-fit-pro-respaldo-' + dkey(new Date()) + '.json'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -1165,6 +1291,7 @@
           cur_.sort(function (p, q) { return p.t - q.t; }); st.logs[k] = cur_.slice(-300);
         });
         if (Array.isArray(d.routines)) st.routines = d.routines.map(sanitize);
+        if (d.custom && typeof d.custom === 'object') st.custom = cleanCustom(d.custom);
         if (d.cfg && typeof d.cfg === 'object') Object.keys(st.cfg).forEach(function (k) { if (typeof d.cfg[k] === 'number' && FD[k]) st.cfg[k] = clamp(Math.round(d.cfg[k]), FD[k].min, FD[k].max); });
         if ([10, 20, 30, 45].indexOf(d.dur) >= 0) st.dur = d.dur;
         if (typeof d.goal === 'number') st.goal = clamp(Math.round(d.goal), 1, 7);
@@ -1176,7 +1303,7 @@
         if (d.eq && typeof d.eq === 'object') Object.keys(st.eq).forEach(function (k) { if (typeof d.eq[k] === 'boolean') st.eq[k] = d.eq[k]; });
         if (Array.isArray(d.plates)) st.plates = d.plates.filter(function (n) { return typeof n === 'number' && n > 0 && n <= 50; }).slice(0, 20);
         if (d.prog && PROGS[d.prog.id] && /^\d{4}-\d{2}-\d{2}$/.test(d.prog.start || '')) st.prog = { id: d.prog.id, start: d.prog.start, done: (d.prog.done && typeof d.prog.done === 'object') ? d.prog.done : {}, completed: d.prog.completed ? 1 : 0 };
-        save(); paintSetup(); paintVoice(); paintSex(); paintToday(); paintEq(); paintHist(); paintGoal(); paintProg();
+        save(); paintSetup(); paintVoice(); paintSex(); paintToday(); paintEq(); paintCustom(); paintHist(); paintGoal(); paintProg();
         $('bkNote').textContent = 'Respaldo importado.';
       } catch (e) { $('bkNote').textContent = 'El archivo no es un respaldo válido.'; }
     };
@@ -1189,6 +1316,12 @@
     arr.forEach(function (x) { sec += (x.work + x.rest) * x.sets; });
     return Math.max(1, Math.round(sec / 60));
   }
+  function eqSummary() {
+    var names = D.EQ_LIST.filter(function (eq) { return !!st.eq[eq.id]; }).map(function (eq) { return eq.name; });
+    if (!names.length) return 'Sin equipo';
+    if (names.length <= 2) return names.join(', ');
+    return names.slice(0, 2).join(', ') + ' +' + (names.length - 2);
+  }
   function paintToday() {
     $('durs').innerHTML = [10, 20, 30, 45].map(function (m) { return '<button class="chip" type="button" data-dur="' + m + '" aria-pressed="' + (st.dur === m) + '">' + m + ' min</button>'; }).join('');
     var r = D.todayRoutine(st.dur, st), seen = {}, uniq = 0;
@@ -1199,14 +1332,16 @@
       '<button class="chip" type="button" data-ws="stretch" aria-pressed="' + st.stretch + '">' + (st.stretch ? '✓ Estiramiento añadido · ' + sMin + ' min' : '+ Añadir estiramiento') + '</button>';
     $('todayList').innerHTML = '<div class="rcard"><div class="rmain"><span class="rname">' + esc(r.name) + '</span><span class="rmeta">' + uniq + (uniq === 1 ? ' ejercicio' : ' ejercicios') + ' · ' + Math.round(totalSec(r) / 60) + ' min</span></div>' +
       '<button class="rplay" type="button" data-today="1" aria-label="Empezar ' + esc(r.name) + '">' + ICON.play + '</button></div>';
+    if ($('qkCardMeta')) $('qkCardMeta').textContent = Math.round(totalSec(r) / 60) + ' min · ' + eqSummary();
   }
   function paintPacks() {
-    $('packList').innerHTML = [['box', 'Boxeo', 'Golpes en el aire, 3 rondas'], ['cali', 'Calistenia', 'Peso corporal, 3 rondas']].map(function (x) {
-      var r = D.packR(x[0]);
-      return '<div class="rcard"><div class="rmain"><span class="rname">' + x[1] + '</span><span class="rmeta">' + x[2] + ' · ' + Math.round(totalSec(r) / 60) + ' min</span></div><button class="rplay" type="button" data-pack="' + x[0] + '" aria-label="Empezar ' + x[1] + '">' + ICON.play + '</button></div>';
-    }).join('');
+    if ($('caliCardMeta')) $('caliCardMeta').textContent = 'Peso corporal, 3 rondas · ' + Math.round(totalSec(D.packR('cali')) / 60) + ' min';
+    if ($('boxCardMeta')) $('boxCardMeta').textContent = 'Golpes en el aire, 3 rondas · ' + Math.round(totalSec(D.packR('box')) / 60) + ' min';
   }
-  $('packList').addEventListener('click', function (e) { var b = e.target.closest('[data-pack]'); if (b) begin(D.packR(b.getAttribute('data-pack')), 'setup'); });
+  $('openQuick').addEventListener('click', function () { show('quick'); });
+  $('qkBack').addEventListener('click', function () { show('setup'); });
+  $('packCali').addEventListener('click', function () { begin(D.packR('cali'), 'setup'); });
+  $('packBox').addEventListener('click', function () { begin(D.packR('box'), 'setup'); });
   $('wsRow').addEventListener('click', function (e) { var b = e.target.closest('[data-ws]'); if (!b) return; var k = b.getAttribute('data-ws'); st[k] = !st[k]; save(); paintToday(); });
 
   /* ---------- Programas de varias semanas ---------- */
@@ -1266,7 +1401,7 @@
   $('soloRow').addEventListener('click', function (e) { var b = e.target.closest('[data-solo]'); if (b) begin(soloR(b.getAttribute('data-solo')), 'setup'); });
   $('durs').addEventListener('click', function (e) { var b = e.target.closest('[data-dur]'); if (!b) return; st.dur = +b.getAttribute('data-dur'); save(); paintToday(); });
   $('todayList').addEventListener('click', function (e) { if (e.target.closest('[data-today]')) begin(D.todayRoutine(st.dur, st), 'setup'); });
-  $('todayStart').addEventListener('click', function () { begin(D.todayRoutine(st.dur, st), 'setup'); });
+  $('qkStart').addEventListener('click', function () { begin(D.todayRoutine(st.dur, st), 'setup'); });
 
   function checkShareHash() {
     if (!location.hash || location.hash.indexOf('#r=') !== 0) return;

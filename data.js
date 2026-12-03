@@ -27,7 +27,15 @@
     { id: 'wheel', name: 'Rueda abs' },
     { id: 'rope', name: 'Cuerda' },
     { id: 'bar', name: 'Barra' },
-    { id: 'grip', name: 'Apretador' }
+    { id: 'grip', name: 'Apretador' },
+    { id: 'mat', name: 'Colchoneta' },
+    { id: 'kb', name: 'Pesa rusa' },
+    { id: 'bands', name: 'Bandas elásticas' },
+    { id: 'step', name: 'Cajón / Step' },
+    { id: 'vest', name: 'Chaleco con peso' },
+    { id: 'bench', name: 'Banco inclinado' },
+    { id: 'parallettes', name: 'Paralelas' },
+    { id: 'medball', name: 'Balón medicinal' }
   ];
 
   var EX_EQ = {
@@ -46,7 +54,9 @@
 
   var EQ_NAMES = {
     none: 'Sin equipo', dumbbells: 'Mancuernas', chair: 'Silla / banco',
-    wheel: 'Rueda abs', rope: 'Cuerda', bar: 'Barra', grip: 'Apretador'
+    wheel: 'Rueda abs', rope: 'Cuerda', bar: 'Barra', grip: 'Apretador',
+    mat: 'Colchoneta', kb: 'Pesa rusa', bands: 'Bandas elásticas', step: 'Cajón / Step',
+    vest: 'Chaleco con peso', bench: 'Banco inclinado', parallettes: 'Paralelas', medball: 'Balón medicinal'
   };
 
   function recRestText(ex) {
@@ -83,12 +93,12 @@
   }
 
   var EQ_EXTRAS = {
-    lun: { dumbbells: ['chestpress', 'flies', 'triext'], chair: ['dips'] },
-    mar: { dumbbells: ['goblet', 'lunge', 'rdl', 'calf'], grip: ['grip'] },
-    mie: { chair: ['situp'], wheel: ['wheel'] },
-    jue: { dumbbells: ['row1', 'row2', 'curl', 'hammer'], bar: ['pullup'], grip: ['grip'] },
-    vie: { dumbbells: ['shpress', 'latraise', 'frontraise'], wheel: ['wheel'], chair: ['situp'] },
-    sab: { rope: ['rope'] }
+    lun: { dumbbells: ['chestpress', 'flies', 'triext'], chair: ['dips'], bench: ['chestpress', 'flies', 'dips'], bands: ['pushup', 'triext'], parallettes: ['pushup', 'dips'], vest: ['pushup'] },
+    mar: { dumbbells: ['goblet', 'lunge', 'rdl', 'calf'], kb: ['goblet', 'rdl', 'lunge'], step: ['lunge', 'calf', 'squatjump'], mat: ['bridge', 'sidekick'], vest: ['airsquat', 'lunge'], grip: ['grip'] },
+    mie: { chair: ['situp'], wheel: ['wheel'], mat: ['legraise', 'bicycle', 'deadbug', 'sideplank', 'plank'], medball: ['situp', 'bicycle'], parallettes: ['legraise', 'plank'] },
+    jue: { dumbbells: ['row1', 'row2', 'curl', 'hammer'], bar: ['pullup'], bands: ['row2', 'curl', 'latraise'], mat: ['superman', 'deadbug'], grip: ['grip'] },
+    vie: { dumbbells: ['shpress', 'latraise', 'frontraise'], kb: ['goblet', 'shpress'], bands: ['shpress', 'latraise'], wheel: ['wheel'], chair: ['situp'], medball: ['burpee', 'squatjump'] },
+    sab: { rope: ['rope'], step: ['squatjump', 'climbers'], medball: ['burpee', 'squatjump'], vest: ['burpee', 'climbers'] }
   };
 
   var FULLBODY = ['pushup', 'airsquat', 'bridge', 'superman', 'bicycle', 'plank', 'burpee', 'climbers'];
