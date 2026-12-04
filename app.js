@@ -453,7 +453,20 @@
     $('custRest').setAttribute('aria-pressed', String(day.rest));
     $('custCopy').disabled = !n;
     $('custStart').disabled = day.rest || !n;
+    paintCustomHome();
   }
+  function paintCustomHome() {
+    var card = $('custHomeCard'); if (!card) return;
+    var d = new Date().getDay(), day = st.custom && st.custom[d];
+    if (!day || day.rest || !day.steps.length) { card.hidden = true; return; }
+    card.hidden = false;
+    $('custHomeTitle').textContent = 'Personalizado · ' + CUST_NAMES[d];
+    $('custHomeMeta').textContent = day.steps.length + (day.steps.length === 1 ? ' ejercicio' : ' ejercicios') + ' · ' + Math.round(totalSec(customRoutineOf(d)) / 60) + ' min';
+  }
+  $('custHomeCard').addEventListener('click', function () {
+    var d = new Date().getDay(), day = st.custom[d];
+    if (day && !day.rest && day.steps.length) begin(customRoutineOf(d), 'setup');
+  });
   function paintCustom() {
     var today = new Date().getDay(), day = st.custom[custDay];
     $('custDays').innerHTML = CUST_ORDER.map(function (d) {
@@ -544,7 +557,7 @@
       $('nav' + k.toUpperCase()).setAttribute('aria-selected', String(t === k));
       $('pane' + k.toUpperCase()).hidden = t !== k;
     });
-    if (t === 'h') { paintStreak(); paintToday(); }
+    if (t === 'h') { paintStreak(); paintToday(); paintCustomHome(); }
     else if (t === 'q') { paintSetup(); }
     else if (t === 'r') { setRsub(st.rsub); }
     else if (t === 'p') { paintEq(); paintHist(); }
