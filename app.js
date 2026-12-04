@@ -222,7 +222,7 @@
       fields.forEach(function (k) { var inp = $('in-q--' + k); if (inp) inp.value = c[k]; });
     }
     ['int', 'emom', 'amrap'].forEach(function (m) {
-      var btn = $('qm-' + m); if (btn) btn.setAttribute('aria-selected', String(st.qmode === m));
+      var btn = $('qm-' + m); if (btn) { btn.setAttribute('aria-selected', String(st.qmode === m)); if (m !== 'int') btn.textContent = m.toUpperCase() + (isPro() ? '' : ' 🔒'); }
     });
     if (st.qmode === 'emom') {
       $('total').textContent = clock(c.prep + c.emom * c.rounds);
@@ -244,7 +244,9 @@
   }
   $('qmodes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-qm]'); if (!b) return;
-    st.qmode = b.getAttribute('data-qm'); save(); buildQuickGrid(); paintSetup();
+    var m = b.getAttribute('data-qm');
+    if (m !== 'int' && !requirePro('Modos EMOM y AMRAP')) return;
+    st.qmode = m; save(); buildQuickGrid(); paintSetup();
   });
   $('presets').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
@@ -266,10 +268,13 @@
     });
     return Object.keys(sums).map(Number).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; }).slice(0, 12);
   }
+  var FREE_EQ = { dumbbells: 1, chair: 1, mat: 1 };
   function paintEq() {
     var box = $('eqBox'); if (!box) return;
+    var pro = isPro();
     var chips = D.EQ_LIST.map(function (eq) {
-      return '<button class="chip" type="button" data-eq="' + eq.id + '" aria-pressed="' + (!!st.eq[eq.id]) + '">' + eq.name + '</button>';
+      var lock = !pro && !FREE_EQ[eq.id];
+      return '<button class="chip' + (lock ? ' pro-lock' : '') + '" type="button" data-eq="' + eq.id + '" aria-pressed="' + (!!st.eq[eq.id]) + '">' + eq.name + (lock ? ' 🔒' : '') + '</button>';
     }).join('');
     var plHtml = '';
     if (st.eq.dumbbells) {
@@ -288,7 +293,7 @@
   }
   $('eqBox').addEventListener('click', function (e) {
     var eq = e.target.closest('[data-eq]'), pr = e.target.closest('[data-pr]'), pa = e.target.closest('[data-pa]');
-    if (eq) { var id = eq.getAttribute('data-eq'); st.eq[id] = !st.eq[id]; save(); paintEq(); paintToday(); return; }
+    if (eq) { var id = eq.getAttribute('data-eq'); if (!FREE_EQ[id] && !requirePro('Equipo avanzado en casa')) return; st.eq[id] = !st.eq[id]; save(); paintEq(); paintToday(); return; }
     if (pr) { st.plates.splice(+pr.getAttribute('data-pr'), 1); save(); paintEq(); return; }
     if (pa && st.plates.length < 20) { st.plates.push(+pa.getAttribute('data-pa')); st.plates.sort(function (a, b) { return a - b; }); save(); paintEq(); }
   });
@@ -409,6 +414,8 @@
     else if (o) openEditor(byId(o.getAttribute('data-open')));
   });
   $('newR').addEventListener('click', function () {
+    var customCount = st.routines.filter(function (r) { return !r.std; }).length;
+    if (customCount >= 2 && !requirePro('Rutinas personalizadas ilimitadas')) return;
     var r = { id: 'r' + Date.now().toString(36), name: 'Mi rutina', prep: 5, rounds: 1, pre: 0, steps: [] };
     st.routines.push(r); save(); openEditor(r);
   });
@@ -530,8 +537,9 @@
     else if (x) { day.steps.splice(+x.getAttribute('data-crm'), 1); custOpen = -1; save(); paintCustom(); }
     else if (rc) { var j = +rc.getAttribute('data-crec'), ex = FIG.byId[day.steps[j].ex]; if (ex) { day.steps[j].rest = ex.d[1]; save(); paintCustom(); } }
   });
-  $('custAdd').addEventListener('click', function () { openPicker('custom'); });
+  $('custAdd').addEventListener('click', function () { if (!requirePro('Planificador semanal Personalizado')) return; openPicker('custom'); });
   $('custStart').addEventListener('click', function () {
+    if (!requirePro('Planificador semanal Personalizado')) return;
     var day = st.custom[custDay];
     if (!day.rest && day.steps.length) begin(customRoutineOf(custDay), 'setup');
   });
@@ -539,7 +547,10 @@
     if (sub !== 'custom' && sub !== 'mine' && sub !== 'prog') sub = 'custom';
     st.rsub = sub; save();
     ['custom', 'mine', 'prog'].forEach(function (k) {
-      $('rs-' + k).setAttribute('aria-selected', String(sub === k));
+      var b = $('rs-' + k);
+      b.setAttribute('aria-selected', String(sub === k));
+      if (k === 'custom') b.textContent = 'Personalizado' + (isPro() ? '' : ' 🔒');
+      else if (k === 'prog') b.textContent = 'Programas' + (isPro() ? '' : ' 🔒');
     });
     $('rsubCustom').hidden = sub !== 'custom';
     $('rsubMine').hidden = sub !== 'mine';
@@ -902,9 +913,10 @@
     $('lockBtn').setAttribute('aria-pressed', String(locked));
     $('lockBtn').textContent = locked ? '🔒 Bloqueado' : '🔓';
   }
-  $('lockBtn').addEventListener('click', function () { locked = !locked; paintLock(); });
+  $('lockBtn').addEventListener('click', function () { if (!requirePro('Candado táctil')) return; locked = !locked; paintLock(); });
   $('swapBtn').addEventListener('click', function () {
     if (!run || run.mode !== 'routine' || !cur().ex || locked) return;
+    if (!requirePro('Cambio de ejercicio al vuelo')) return;
     pauseForModal(); openPicker('swap');
   });
   $('amrapBtn').addEventListener('click', function () {
@@ -1273,7 +1285,7 @@
     }).join('');
     $('prModal').hidden = false;
   }
-  $('hsPR').addEventListener('click', function (e) { var b = e.target.closest('[data-prid]'); if (b) openPRChart(b.getAttribute('data-prid')); });
+  $('hsPR').addEventListener('click', function (e) { var b = e.target.closest('[data-prid]'); if (b && requirePro('Gráficas de progresión PR')) openPRChart(b.getAttribute('data-prid')); });
   $('prClose').addEventListener('click', function () { $('prModal').hidden = true; });
   $('prModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
 
@@ -1324,6 +1336,7 @@
   $('goalM').addEventListener('click', function () { st.goal = clamp(st.goal - 1, 1, 7); save(); paintGoal(); $('hsStreak').innerHTML = streakHTML(true); });
   $('goalP').addEventListener('click', function () { st.goal = clamp(st.goal + 1, 1, 7); save(); paintGoal(); $('hsStreak').innerHTML = streakHTML(true); });
   $('bkOut').addEventListener('click', function () {
+    if (!requirePro('Exportar respaldo JSON')) return;
     try {
       var data = { app: 'loch-fit-pro', v: 3, fecha: dkey(new Date()), hist: st.hist, routines: st.routines, custom: st.custom, profile: st.profile, goal: st.goal, dur: st.dur, cfg: st.cfg, logs: st.logs, prog: st.prog, sound: st.sound, voice: st.voice, sex: st.sex, warm: st.warm, stretch: st.stretch, eq: st.eq, plates: st.plates };
       var url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })), a = document.createElement('a');
@@ -1388,9 +1401,13 @@
     return names.slice(0, 2).join(', ') + ' +' + (names.length - 2);
   }
   function paintToday() {
-    $('durs').innerHTML = [10, 20, 30, 45].map(function (m) { return '<button class="chip" type="button" data-dur="' + m + '" aria-pressed="' + (st.dur === m) + '">' + m + ' min</button>'; }).join('');
+    var pro = isPro();
+    $('durs').innerHTML = [10, 20, 30, 45].map(function (m) {
+      var lock = !pro && m === 45;
+      return '<button class="chip' + (lock ? ' pro-lock' : '') + '" type="button" data-dur="' + m + '" aria-pressed="' + (st.dur === m) + '">' + m + ' min' + (lock ? ' 🔒' : '') + '</button>';
+    }).join('');
     if ($('qk-time')) $('qk-time').setAttribute('aria-selected', String(st.qkMode !== 'reps'));
-    if ($('qk-reps')) $('qk-reps').setAttribute('aria-selected', String(st.qkMode === 'reps'));
+    if ($('qk-reps')) { $('qk-reps').setAttribute('aria-selected', String(st.qkMode === 'reps')); $('qk-reps').textContent = 'Por repeticiones' + (pro ? '' : ' 🔒'); }
     if ($('qkTempoBox')) $('qkTempoBox').hidden = st.qkMode !== 'reps';
     document.querySelectorAll('#qkTempos [data-tempo]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tempo') === st.tempo)); });
     if ($('repVoiceBtn')) {
@@ -1409,7 +1426,9 @@
   }
   $('qkModes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-qkm]'); if (!b) return;
-    st.qkMode = b.getAttribute('data-qkm'); save(); paintToday();
+    var m = b.getAttribute('data-qkm');
+    if (m === 'reps' && !requirePro('Modo por repeticiones')) return;
+    st.qkMode = m; save(); paintToday();
   });
   $('qkTempos').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tempo]'); if (!b) return;
@@ -1468,8 +1487,8 @@
   var pqTimer = null;
   $('progBox').addEventListener('click', function (e) {
     var a = e.target.closest('[data-pstart]'), g = e.target.closest('[data-pgo]'), qt = e.target.closest('[data-pquit]'), so = e.target.closest('[data-solo]');
-    if (a) { st.prog = { id: a.getAttribute('data-pstart'), start: dkey(new Date()), done: {} }; save(); paintProg(); return; }
-    if (g) { var r = progRoutine(st.prog.id, progWeek(), new Date().getDay()); if (r) begin(r, 'setup'); return; }
+    if (a) { if (!requirePro('Programas de 4 semanas')) return; st.prog = { id: a.getAttribute('data-pstart'), start: dkey(new Date()), done: {} }; save(); paintProg(); return; }
+    if (g) { if (!requirePro('Programas de 4 semanas')) return; var r = progRoutine(st.prog.id, progWeek(), new Date().getDay()); if (r) begin(r, 'setup'); return; }
     if (so) { begin(soloR(so.getAttribute('data-solo') === 'warm' ? 'warm' : 'str'), 'setup'); return; }
     if (qt) {
       if (qt.getAttribute('data-armed')) { clearTimeout(pqTimer); st.prog = null; save(); paintProg(); return; }
@@ -1483,7 +1502,7 @@
     return { id: 'solo-str', name: 'Estiramiento', prep: 5, rounds: 1, steps: D.stretchSteps(20) };
   }
   $('soloRow').addEventListener('click', function (e) { var b = e.target.closest('[data-solo]'); if (b) begin(soloR(b.getAttribute('data-solo')), 'setup'); });
-  $('durs').addEventListener('click', function (e) { var b = e.target.closest('[data-dur]'); if (!b) return; st.dur = +b.getAttribute('data-dur'); save(); paintToday(); });
+  $('durs').addEventListener('click', function (e) { var b = e.target.closest('[data-dur]'); if (!b) return; var d = +b.getAttribute('data-dur'); if (d === 45 && !requirePro('Sesiones de 45 min')) return; st.dur = d; save(); paintToday(); });
   $('todayList').addEventListener('click', function (e) { if (e.target.closest('[data-today]')) begin(D.todayRoutine(st.dur, st), 'setup'); });
   $('qkStart').addEventListener('click', function () { begin(D.todayRoutine(st.dur, st), 'setup'); });
 
@@ -1501,29 +1520,49 @@
     } catch (e) {}
   }
 
+  function isPro() { return !!(st.profile && st.profile.plan === 'pro'); }
+  function requirePro(feat) {
+    if (isPro()) return true;
+    pauseForModal();
+    var p = st.profile || { name: '', goal: 'Salud y energía', plan: 'free' };
+    $('profName').value = p.name || '';
+    $('profGoal').value = p.goal || 'Salud y energía';
+    if ($('profBanner')) { $('profBanner').textContent = '🔒 ' + feat + ' es parte de LOCH Fit PRO. Toca el botón de abajo para activarlo.'; $('profBanner').hidden = false; }
+    paintProfile();
+    $('profileModal').hidden = false;
+    return false;
+  }
+  function refreshAllPlanUI() {
+    paintProfile(); paintSetup(); paintToday(); paintEq(); paintCustom(); paintProg(); paintRoutines(); paintHist(); setRsub(st.rsub);
+  }
   function paintProfile() {
     var p = st.profile || { name: '', goal: 'Salud y energía', plan: 'free' };
     if ($('heroSub')) $('heroSub').textContent = p.name ? ('Hola, ' + p.name + ' · Elige cómo entrenar hoy') : 'Elige cómo quieres entrenar hoy';
-    if ($('profPlan')) $('profPlan').textContent = p.plan === 'pro' ? 'PRO (Vista previa)' : 'Gratis';
+    if ($('profPlan')) {
+      $('profPlan').textContent = p.plan === 'pro' ? '✓ PRO activo (volver a Gratis)' : 'Gratis (activar PRO)';
+      $('profPlan').classList.toggle('active', p.plan === 'pro');
+    }
   }
   $('profileBtn').addEventListener('click', function () {
     var p = st.profile || { name: '', goal: 'Salud y energía', plan: 'free' };
     $('profName').value = p.name || '';
     $('profGoal').value = p.goal || 'Salud y energía';
+    if ($('profBanner')) $('profBanner').hidden = true;
     paintProfile();
     $('profileModal').hidden = false;
   });
   $('profPlan').addEventListener('click', function () {
     st.profile.plan = st.profile.plan === 'pro' ? 'free' : 'pro';
-    save(); paintProfile();
+    if ($('profBanner') && isPro()) $('profBanner').hidden = true;
+    save(); refreshAllPlanUI();
   });
   $('profSave').addEventListener('click', function () {
     st.profile.name = $('profName').value.trim().slice(0, 24);
     st.profile.goal = $('profGoal').value;
-    save(); paintProfile(); $('profileModal').hidden = true;
+    save(); paintProfile(); $('profileModal').hidden = true; resumeFromModal();
   });
-  $('profClose').addEventListener('click', function () { $('profileModal').hidden = true; });
-  $('profileModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  $('profClose').addEventListener('click', function () { $('profileModal').hidden = true; resumeFromModal(); });
+  $('profileModal').addEventListener('click', function (e) { if (e.target === this) { this.hidden = true; resumeFromModal(); } });
 
   paintSetup(); paintSex(); paintProfile(); paintRoutines(); paintStreak(); paintToday(); paintPacks(); paintProg(); paintEq(); paintHist(); paintResume(); setRsub(st.rsub); setTab(st.tab);
   checkShareHash();
