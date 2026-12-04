@@ -153,7 +153,9 @@
       var sCount = perEx + (idx < extra ? 1 : 0);
       var recRest = (window.LochFig && window.LochFig.byId[exId]) ? window.LochFig.byId[exId].d[1] : 20;
       var rest = clampRest(recRest, mins);
-      steps.push({ ex: exId, work: 40, rest: rest, sets: sCount });
+      var step = { ex: exId, work: 40, rest: rest, sets: sCount };
+      if (st.qkMode === 'reps') { step.mode = 'reps'; step.reps = 12; }
+      steps.push(step);
     });
     steps = steps.concat(tail);
     return { id: 'hoy', name: 'Hoy · ' + label, prep: 5, rounds: 1, steps: steps };

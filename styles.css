@@ -279,7 +279,7 @@ body[data-phase="rest"] { --hl: #ffd60a; }
   .pbtn { width: 64px; height: 64px; }
   .pbtn svg { width: 30px; height: 30px; }
   .sec { height: 48px; }
-  #setup, #editor, #picker { max-width: 720px; }
+  #setup, #editor, #picker, #quick { max-width: 720px; }
 }
 /* ---------- Racha e historial ---------- */
 .streak { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; border: 0; background: var(--ink); color: var(--paper); border-radius: 16px; padding: 12px 14px; font: inherit; }

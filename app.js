@@ -7,7 +7,7 @@
   var KEY = 'loch-fit-pro-v1', KEY1 = 'loch-timer-v1', KEY_RUN = 'loch-fit-pro-run-v1';
   var st = {
     cfg: { prep: 5, work: 30, rest: 15, sets: 5, emom: 60, rounds: 10, amrap: 600 },
-    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', routines: null, custom: null, hist: {}, dur: 30,
+    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', qkMode: 'time', routines: null, custom: null, hist: {}, dur: 30,
     profile: { name: '', goal: 'Salud y energía', plan: 'free' },
     goal: 4, voice: true, warm: true, stretch: true, logs: {}, prog: null,
     eq: { dumbbells: false, chair: false, wheel: false, rope: false, bar: false, grip: false, mat: false, kb: false, bands: false, step: false, vest: false, bench: false, parallettes: false, medball: false },
@@ -85,6 +85,7 @@
       if (s.prog && typeof s.prog.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.prog.start || '')) st.prog = { id: s.prog.id, start: s.prog.start, done: (s.prog.done && typeof s.prog.done === 'object') ? s.prog.done : {}, completed: s.prog.completed ? 1 : 0 };
       if (s.eq && typeof s.eq === 'object') Object.keys(st.eq).forEach(function (k) { if (typeof s.eq[k] === 'boolean') st.eq[k] = s.eq[k]; });
       if (Array.isArray(s.plates)) st.plates = s.plates.filter(function (n) { return typeof n === 'number' && n > 0 && n <= 50; }).slice(0, 20);
+      if (s.qkMode === 'reps' || s.qkMode === 'time') st.qkMode = s.qkMode;
       if (s.profile && typeof s.profile === 'object') st.profile = { name: String(s.profile.name || '').slice(0, 24), goal: String(s.profile.goal || 'Salud y energía'), plan: s.profile.plan === 'pro' ? 'pro' : 'free' };
     }
     if (!st.routines) st.routines = D.defaults();
@@ -1364,16 +1365,22 @@
   }
   function paintToday() {
     $('durs').innerHTML = [10, 20, 30, 45].map(function (m) { return '<button class="chip" type="button" data-dur="' + m + '" aria-pressed="' + (st.dur === m) + '">' + m + ' min</button>'; }).join('');
+    if ($('qk-time')) $('qk-time').setAttribute('aria-selected', String(st.qkMode !== 'reps'));
+    if ($('qk-reps')) $('qk-reps').setAttribute('aria-selected', String(st.qkMode === 'reps'));
     var r = D.todayRoutine(st.dur, st), seen = {}, uniq = 0;
     r.steps.forEach(function (x) { if (!seen[x.ex]) { seen[x.ex] = 1; uniq++; } });
     var wMin = stepsMin(D.warmSteps(st.dur)), sMin = stepsMin(D.stretchSteps(st.dur));
     $('wsRow').innerHTML =
       '<button class="chip" type="button" data-ws="warm" aria-pressed="' + st.warm + '">' + (st.warm ? '✓ Calentamiento añadido · ' + wMin + ' min' : '+ Añadir calentamiento') + '</button>' +
       '<button class="chip" type="button" data-ws="stretch" aria-pressed="' + st.stretch + '">' + (st.stretch ? '✓ Estiramiento añadido · ' + sMin + ' min' : '+ Añadir estiramiento') + '</button>';
-    $('todayList').innerHTML = '<div class="rcard"><div class="rmain"><span class="rname">' + esc(r.name) + '</span><span class="rmeta">' + uniq + (uniq === 1 ? ' ejercicio' : ' ejercicios') + ' · ' + Math.round(totalSec(r) / 60) + ' min</span></div>' +
+    $('todayList').innerHTML = '<div class="rcard"><div class="rmain"><span class="rname">' + esc(r.name) + '</span><span class="rmeta">' + uniq + (uniq === 1 ? ' ejercicio' : ' ejercicios') + (st.qkMode === 'reps' ? ' · Por reps' : '') + ' · ' + Math.round(totalSec(r) / 60) + ' min</span></div>' +
       '<button class="rplay" type="button" data-today="1" aria-label="Empezar ' + esc(r.name) + '">' + ICON.play + '</button></div>';
-    if ($('qkCardMeta')) $('qkCardMeta').textContent = Math.round(totalSec(r) / 60) + ' min · ' + eqSummary();
+    if ($('qkCardMeta')) $('qkCardMeta').textContent = Math.round(totalSec(r) / 60) + ' min · ' + eqSummary() + (st.qkMode === 'reps' ? ' · Por reps' : '');
   }
+  $('qkModes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-qkm]'); if (!b) return;
+    st.qkMode = b.getAttribute('data-qkm'); save(); paintToday();
+  });
   function paintPacks() {
     if ($('caliCardMeta')) $('caliCardMeta').textContent = 'Peso corporal, 3 rondas · ' + Math.round(totalSec(D.packR('cali')) / 60) + ' min';
     if ($('boxCardMeta')) $('boxCardMeta').textContent = 'Golpes en el aire, 3 rondas · ' + Math.round(totalSec(D.packR('box')) / 60) + ' min';
