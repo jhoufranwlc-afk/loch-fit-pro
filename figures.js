@@ -91,6 +91,7 @@
     if (type === 'o') return circle(c, 6.4, ' ' + OUT);
     if (type === 'g') return circle(c, 8.6, ' ' + OUT) + '<circle cx="' + n1(c[0]) + '" cy="' + n1(-c[1]) + '" r="3.6" fill="var(--acc,#fff)"/>';
     if (type === 'kb') return '<path d="M' + n1(c[0] - 4.5) + ' ' + n1(-c[1] + 2) + ' A4.5 4.5 0 0 1 ' + n1(c[0] + 4.5) + ' ' + n1(-c[1] + 2) + '" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>' + circle([c[0], c[1] - 8], 7.4, ' ' + OUT);
+    if (type === 'mb') return circle(c, 9.5, ' ' + OUT) + '<path d="M' + n1(c[0] - 6) + ' ' + n1(-c[1]) + ' Q' + n1(c[0]) + ' ' + n1(-c[1] - 5) + ' ' + n1(c[0] + 6) + ' ' + n1(-c[1]) + '" fill="none" stroke="var(--bgc,#fff)" stroke-width="1.5"/>';
     var vert = type === 'v', ax = vert ? 0 : 9, ay = vert ? 9 : 0, px = vert ? 6 : 0, py = vert ? 0 : 6;
     var e1 = [c[0] - ax, c[1] - ay], e2 = [c[0] + ax, c[1] + ay], s = '';
     function ln(a, b, w, col) { return '<line x1="' + n1(a[0]) + '" y1="' + n1(-a[1]) + '" x2="' + n1(b[0]) + '" y2="' + n1(-b[1]) + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
@@ -141,7 +142,7 @@
     sideplank: ['core'], plank: ['core'], row1: ['back', 'bi'], row2: ['back', 'bi'], superman: ['back', 'glute'], curl: ['bi'], hammer: ['bi', 'grip'],
     shpress: ['shoulder', 'tri'], latraise: ['shoulder'], frontraise: ['shoulder'], rope: ['calf', 'shoulder'], squatjump: ['quad', 'glute', 'calf'],
     climbers: ['core', 'shoulder'], jabcross: ['shoulder', 'arm'], hook: ['shoulder', 'core'], uppercut: ['shoulder', 'arm', 'core'], slip: ['core'], boxstep: ['calf'],
-    airsquat: ['quad', 'glute'], burpee: ['full'], deadbug: ['core'], pullup: ['back', 'bi'], wallsit: ['quad'], grip: ['grip'], kbswing: ['glute', 'ham', 'core'], bandrow: ['back', 'bi'] };
+    airsquat: ['quad', 'glute'], burpee: ['full'], deadbug: ['core'], pullup: ['back', 'bi'], wallsit: ['quad'], grip: ['grip'], kbswing: ['glute', 'ham', 'core'], bandrow: ['back', 'bi'], medballslam: ['full', 'core'], stepup: ['quad', 'glute'], lsit: ['core', 'tri'] };
   var MUSN = { chest: 'Pecho', back: 'Espalda', shoulder: 'Hombros', bi: 'Bíceps', tri: 'Tríceps', arm: 'Brazos', core: 'Abdomen', glute: 'Glúteos', quad: 'Cuádriceps',
     ham: 'Isquios', calf: 'Pantorrillas', grip: 'Antebrazo y agarre', full: 'Cuerpo completo', leg: 'Piernas' };
   function muscles(id) { return (MUS[id] || []).map(function (k) { return MUSN[k]; }); }
@@ -496,6 +497,17 @@
         return '<line x1="74" y1="0" x2="74" y2="-125" stroke="currentColor" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>' +
           '<line x1="' + n1(h[0]) + '" y1="' + n1(-h[1]) + '" x2="' + anc[0] + '" y2="' + (-anc[1]) + '" stroke="var(--acc,currentColor)" stroke-width="3" stroke-linecap="round"/>';
       }, ext: [-36, 82, 0, 130] },
+    { id: 'medballslam', name: 'Golpe con balón medicinal', grp: 'Cardio', view: 'side', T: 1800, d: [30, 30, 3], db: 'mb',
+      A: P(STAND, { hr: [10, 44], ek: [-1, 0] }),
+      B: P(STAND, { hip: [-22, 42], t: 140, hand: [16, 14], ek: [-1, 0], kk: [1, 0.3] }) },
+    { id: 'stepup', name: 'Subidas al cajón', grp: 'Piernas', view: 'side', T: 2000, d: [40, 30, 3],
+      A: P(STAND, { hip: [4, 66], hr: [10, -34], foot: [28, 25], foot2: [-10, R], kk: [1, 0.4] }),
+      B: P(STAND, { hip: [26, 86], hr: [6, -34], foot: [28, 25], foot2: [24, 25], kk: [1, 0.2] }),
+      bg: function () { return '<g stroke="currentColor" stroke-opacity=".42" stroke-width="3.6" fill="none"><rect x="14" y="-23" width="38" height="22" rx="2"/></g>'; }, ext: [-24, 58, 0, 155] },
+    { id: 'lsit', name: 'L-Sit en paralelas', grp: 'Core', view: 'side', T: 2600, d: [30, 40, 3],
+      A: P(STAND, { hip: [0, 30], t: 180, hand: [4, 28], foot: [18, 16], fd: 110, ek: [-1, 0], kk: [1, 0.5] }),
+      B: P(STAND, { hip: [0, 32], t: 180, hand: [4, 28], foot: [58, 32], fd: 170, ek: [-1, 0], kk: [1, 0.2] }),
+      bg: function () { return '<g stroke="currentColor" stroke-opacity=".48" stroke-width="4" stroke-linecap="round"><line x1="-12" y1="-28" x2="18" y2="-28"/><line x1="-8" y1="-28" x2="-8" y2="0"/><line x1="14" y1="-28" x2="14" y2="0"/></g>'; }, ext: [-24, 72, 0, 100] },
 
     { id: 'victory', name: 'Victoria', grp: 'Calistenia', hide: true, T: 5200, d: [30, 0, 1],
       view: function (p) { return p < VSPLIT ? 'side' : 'front'; },

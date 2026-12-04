@@ -99,10 +99,11 @@
 
     <!-- SECTOR 2: TIMER (RÁPIDO) -->
     <div id="paneQ" class="pane" role="tabpanel" hidden>
-      <div class="tabs t3" id="qmodes" role="tablist" aria-label="Modo de temporizador">
+      <div class="tabs t4" id="qmodes" role="tablist" aria-label="Modo de temporizador">
         <button id="qm-int" type="button" role="tab" data-qm="int" aria-selected="true">Intervalos</button>
         <button id="qm-emom" type="button" role="tab" data-qm="emom" aria-selected="false">EMOM</button>
         <button id="qm-amrap" type="button" role="tab" data-qm="amrap" aria-selected="false">AMRAP</button>
+        <button id="qm-fortime" type="button" role="tab" data-qm="fortime" aria-selected="false">For Time</button>
       </div>
       <div class="board" aria-live="polite">
         <span class="k">Duración total</span>
@@ -382,6 +383,14 @@
     </div>
     <div class="stk" id="stStreak"></div>
     <div class="badge" id="stBadge" hidden></div>
+    <div class="rpebox" id="rpeBox">
+      <span class="k">¿Cómo se sintió el entreno?</span>
+      <div class="durs" id="rpeRow" role="group" aria-label="Esfuerzo percibido">
+        <button class="chip" type="button" data-rpe="Fácil" aria-pressed="false">😌 Fácil</button>
+        <button class="chip" type="button" data-rpe="Normal" aria-pressed="false">💪 Normal</button>
+        <button class="chip" type="button" data-rpe="Dura" aria-pressed="false">🔥 Dura</button>
+      </div>
+    </div>
     <div class="done-actions">
       <button id="again" class="cta" type="button">Repetir</button>
       <button id="change" class="sec" type="button">Cambiar rutina</button>

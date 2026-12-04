@@ -1,6 +1,6 @@
 // Guarda la app (y su tipografía) en el teléfono para que abra sin internet.
 // Si cambias algún archivo, sube el número de versión (v1 -> v2) para que se actualice.
-var CACHE = 'loch-fit-pro-v25';
+var CACHE = 'loch-fit-pro-v26';
 var FILES = [
   './', 'index.html', 'styles.css', 'figures.js', 'data.js', 'app.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',

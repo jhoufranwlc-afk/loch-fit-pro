@@ -68,7 +68,7 @@
     if (!s) { try { var o = JSON.parse(localStorage.getItem(KEY1) || 'null'); if (o) s = { cfg: o.cfg, sound: o.sound }; } catch (e) {} }
     if (s) {
       if (s.cfg) Object.keys(st.cfg).forEach(function (k) { if (typeof s.cfg[k] === 'number' && FD[k]) st.cfg[k] = clamp(Math.round(s.cfg[k]), FD[k].min, FD[k].max); });
-      if (s.qmode === 'int' || s.qmode === 'emom' || s.qmode === 'amrap') st.qmode = s.qmode;
+      if (s.qmode === 'int' || s.qmode === 'emom' || s.qmode === 'amrap' || s.qmode === 'fortime') st.qmode = s.qmode;
       if (typeof s.sound === 'boolean') st.sound = s.sound;
       if (s.sex === 'm' || s.sex === 'f') st.sex = s.sex;
       if (s.tab === 'h' || s.tab === 'q' || s.tab === 'r' || s.tab === 'p') st.tab = s.tab;
@@ -118,6 +118,12 @@
       tlA.push({ k: 'work', dur: r.amrap * 1000, ex: null, name: 'AMRAP', set: 1, sets: 1, wi: 0 });
       return tlA;
     }
+    if (r.qmode === 'fortime') {
+      var tlF = [];
+      if (r.prep > 0) tlF.push({ k: 'prep', dur: r.prep * 1000 });
+      tlF.push({ k: 'work', dur: 3600000, ex: null, name: 'For Time', set: 1, sets: 1, wi: 0, fortime: true });
+      return tlF;
+    }
     var tl = [], en = 0, wi = 0, pre = Math.min(r.pre || 0, r.steps.length), rest = r.steps.slice(pre);
     var seq = [], ntot = pre + rest.length * r.rounds;
     r.steps.slice(0, pre).forEach(function (s) { seq.push({ s: s, rd: 1, rds: 1 }); });
@@ -140,6 +146,7 @@
   function quickR() {
     if (st.qmode === 'emom') return { name: 'EMOM', qmode: 'emom', prep: st.cfg.prep, rounds: st.cfg.rounds, emom: st.cfg.emom, steps: [{ ex: null, work: st.cfg.emom, rest: 0, sets: st.cfg.rounds }] };
     if (st.qmode === 'amrap') return { name: 'AMRAP', qmode: 'amrap', prep: st.cfg.prep, rounds: 1, amrap: st.cfg.amrap, steps: [{ ex: null, work: st.cfg.amrap, rest: 0, sets: 1 }] };
+    if (st.qmode === 'fortime') return { name: 'For Time', qmode: 'fortime', prep: st.cfg.prep, rounds: 1, steps: [{ ex: null, work: 3600, rest: 0, sets: 1 }] };
     return { name: 'Rápido', prep: st.cfg.prep, rounds: 1, steps: [{ ex: null, work: st.cfg.work, rest: st.cfg.rest, sets: st.cfg.sets }] };
   }
 
@@ -209,6 +216,7 @@
   function quickFields() {
     if (st.qmode === 'emom') return ['emom', 'rounds', 'prep'];
     if (st.qmode === 'amrap') return ['amrap', 'prep'];
+    if (st.qmode === 'fortime') return ['prep'];
     return QUICK;
   }
   function buildQuickGrid() {
@@ -221,8 +229,13 @@
       if (!$('in-q--' + fields[0])) buildQuickGrid();
       fields.forEach(function (k) { var inp = $('in-q--' + k); if (inp) inp.value = c[k]; });
     }
-    ['int', 'emom', 'amrap'].forEach(function (m) {
-      var btn = $('qm-' + m); if (btn) { btn.setAttribute('aria-selected', String(st.qmode === m)); if (m !== 'int') btn.textContent = m.toUpperCase() + (isPro() ? '' : ' 🔒'); }
+    ['int', 'emom', 'amrap', 'fortime'].forEach(function (m) {
+      var btn = $('qm-' + m);
+      if (btn) {
+        btn.setAttribute('aria-selected', String(st.qmode === m));
+        var lbl = m === 'fortime' ? 'For Time' : m === 'int' ? 'Intervalos' : m.toUpperCase();
+        if (m !== 'int') btn.textContent = lbl + (isPro() ? '' : ' 🔒');
+      }
     });
     if (st.qmode === 'emom') {
       $('total').textContent = clock(c.prep + c.emom * c.rounds);
@@ -230,6 +243,9 @@
     } else if (st.qmode === 'amrap') {
       $('total').textContent = clock(c.prep + c.amrap);
       $('summary').textContent = Math.round(c.amrap / 60) + ' min continuos · cuenta tus rondas' + (c.prep > 0 ? ' · ' + c.prep + ' s prep' : '');
+    } else if (st.qmode === 'fortime') {
+      $('total').textContent = '00:00 ↑';
+      $('summary').textContent = 'Cronómetro ascendente · cuenta tus rondas' + (c.prep > 0 ? ' · ' + c.prep + ' s prep' : '');
     } else {
       $('total').textContent = clock(c.prep + c.work * c.sets + c.rest * (c.sets - 1));
       $('summary').textContent = c.sets + (c.sets === 1 ? ' serie' : ' series') + ' · ' + c.work + ' s trabajo · ' + (c.rest > 0 ? c.rest + ' s descanso' : 'sin descanso') + (c.prep > 0 ? ' · ' + c.prep + ' s preparación' : '');
@@ -245,7 +261,7 @@
   $('qmodes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-qm]'); if (!b) return;
     var m = b.getAttribute('data-qm');
-    if (m !== 'int' && !requirePro('Modos EMOM y AMRAP')) return;
+    if (m !== 'int' && !requirePro('Modos EMOM, AMRAP y For Time')) return;
     st.qmode = m; save(); buildQuickGrid(); paintSetup();
   });
   $('presets').addEventListener('click', function (e) {
@@ -920,7 +936,7 @@
     pauseForModal(); openPicker('swap');
   });
   $('amrapBtn').addEventListener('click', function () {
-    if (!run || run.mode !== 'amrap' || run.paused || locked) return;
+    if (!run || (run.mode !== 'amrap' && run.mode !== 'fortime') || run.paused || locked) return;
     amrapRounds++;
     $('amrapBtn').textContent = '+1 Ronda (' + amrapRounds + ')';
     saveRun();
@@ -971,7 +987,7 @@
     var e = cur(), nx = run.tl[run.i + 1];
     if (run.paused) return 'En pausa';
     if (e && e.k === 'work' && e.mode === 'reps') return 'Sigue el ritmo de la figura · mantén 1 s';
-    if (!nx) return run.mode === 'amrap' ? 'Rondas completadas: ' + amrapRounds : 'Última serie';
+    if (!nx) return (run.mode === 'amrap' || run.mode === 'fortime') ? 'Rondas completadas: ' + amrapRounds : 'Última serie';
     return 'Siguiente · ' + (nx.k === 'work' ? 'Trabajo ' : nx.k === 'rest' ? 'Descanso ' : 'Prep ') + clock(nx.dur / 1000);
   }
   function phaseStarted(audible, first) {
@@ -980,7 +996,7 @@
     $('run').setAttribute('data-exmode', ph === 'work' && e.mode === 'reps' ? 'reps' : 'time');
     document.body.setAttribute('data-phase', ph);
     $('themeColor').setAttribute('content', ph === 'work' ? '#ff5a1f' : ph === 'rest' ? '#2f6bff' : '#ffc61a');
-    var title = ph === 'prep' ? 'Prepárate' : ph === 'work' ? (routine || run.mode === 'emom' || run.mode === 'amrap' ? e.name : 'Trabajo') : 'Descanso';
+    var title = ph === 'prep' ? 'Prepárate' : ph === 'work' ? (routine || run.mode === 'emom' || run.mode === 'amrap' || run.mode === 'fortime' ? e.name : 'Trabajo') : 'Descanso';
     $('phaseName').textContent = title;
     if (routine) {
       $('lblA').textContent = 'Ejercicio';
@@ -998,8 +1014,9 @@
       $('setTxt').textContent = ph === 'prep' ? '—' : e.set + '/' + e.sets;
     }
     $('swapBtn').hidden = !(routine && e.ex && ph !== 'prep');
-    $('amrapBtn').hidden = !(run.mode === 'amrap' && ph === 'work');
-    if (run.mode === 'amrap') $('amrapBtn').textContent = '+1 Ronda (' + amrapRounds + ')';
+    $('amrapBtn').hidden = !((run.mode === 'amrap' || run.mode === 'fortime') && ph === 'work');
+    if (run.mode === 'amrap' || run.mode === 'fortime') $('amrapBtn').textContent = '+1 Ronda (' + amrapRounds + ')';
+    if (run) paintControls();
     var loggable = routine && e.ex && ph !== 'prep' && canLogEx(e.ex);
     $('logBtn').hidden = !loggable;
     if (loggable) $('logBtn').textContent = usesWeight(e.ex) ? '📝 Registrar peso y reps' : '📝 Registrar reps';
@@ -1024,6 +1041,20 @@
   }
   function render(now) {
     var rem = remainingMs(now), sec = Math.ceil(rem / 1000), e = cur();
+    if (e && e.k === 'work' && e.fortime) {
+      var elSec = Math.floor(Math.max(0, run.dur - rem) / 1000);
+      if (elSec !== lastSec) {
+        lastSec = elSec;
+        var ft = clock(elSec);
+        $('num').textContent = ft;
+        $('num').classList.add('long');
+        $('leftTxt').textContent = '↑ ' + ft;
+      }
+      var foff = ((Math.max(0, run.dur - rem) % 60000) / 60000) * 100;
+      $('arc').setAttribute('stroke-dashoffset', (100 - foff).toFixed(2));
+      $('arc').style.opacity = 1;
+      return;
+    }
     if (e && e.k === 'work' && e.mode === 'reps' && e.repMs > 0) {
       var elapsed = Math.max(0, run.dur - rem);
       var repIdx = Math.min(e.reps, Math.floor(elapsed / e.repMs) + 1);
@@ -1055,7 +1086,7 @@
     $('pause').innerHTML = run.paused ? ICON.play : ICON.pause;
     $('pause').setAttribute('aria-label', run.paused ? 'Seguir' : 'Pausar');
     $('dial').classList.toggle('paused', run.paused);
-    $('skip').innerHTML = ICON.skip + 'Saltar';
+    $('skip').innerHTML = ICON.skip + (run.mode === 'fortime' && cur().k === 'work' ? 'Terminar' : 'Saltar');
     if (!$('exit').classList.contains('armed')) $('exit').innerHTML = ICON.exit + 'Salir';
   }
   function togglePause() {
@@ -1075,14 +1106,21 @@
     render(now); saveRun();
   }
   function finish() {
+    var ftWorkMs = run && run.mode === 'fortime' && cur().k === 'work' ? Math.max(1000, run.dur - remainingMs(Date.now())) : 0;
     run.finished = true; clearInterval(loop); releaseWake(); clearRun();
     modalPaused = false; locked = false; $('tipModal').hidden = true; $('logModal').hidden = true;
     var tot = 0, wk = 0, n = 0;
-    run.tl.forEach(function (e) { tot += e.dur; if (e.k === 'work') { wk += e.dur; n++; } });
+    if (run.mode === 'fortime') {
+      var prepMs = run.tl[0] && run.tl[0].k === 'prep' ? run.tl[0].dur : 0;
+      wk = ftWorkMs || 0; tot = prepMs + wk; n = amrapRounds;
+    } else {
+      run.tl.forEach(function (e) { tot += e.dur; if (e.k === 'work') { wk += e.dur; n++; } });
+    }
     $('stTotal').textContent = clock(tot / 1000);
-    $('stSetsLbl').textContent = run.mode === 'amrap' ? 'Rondas' : 'Series';
-    $('stSets').textContent = run.mode === 'amrap' ? amrapRounds : n;
+    $('stSetsLbl').textContent = (run.mode === 'amrap' || run.mode === 'fortime') ? 'Rondas' : 'Series';
+    $('stSets').textContent = (run.mode === 'amrap' || run.mode === 'fortime') ? amrapRounds : n;
     $('stWork').textContent = clock(wk / 1000);
+    document.querySelectorAll('#rpeRow [data-rpe]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     record(tot / 1000, lastR ? lastR.name : 'Entrenamiento');
     if (lastR && lastR.prog && st.prog) { st.prog.done[dkey(new Date())] = 1; save(); }
     var wk_ = 0, ws_ = weekStart(new Date()); for (var q = 0; q < 7; q++) if (st.hist[dkey(new Date(ws_.getFullYear(), ws_.getMonth(), ws_.getDate() + q))]) wk_++;
@@ -1171,14 +1209,25 @@
   function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function dnum(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
   function knum(k) { var a = k.split('-'); return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 86400000); }
+  var lastHistEntry = null;
   function record(sec, name) {
     var k = dkey(new Date()), h = st.hist[k] || (st.hist[k] = { n: 0, sec: 0, list: [] });
     h.n += 1; h.sec += Math.round(sec);
     if (!Array.isArray(h.list)) h.list = [];
     h.list.push({ name: String(name || 'Entrenamiento').slice(0, 28), min: Math.max(1, Math.round(sec / 60)) });
     h.list = h.list.slice(-10);
+    lastHistEntry = { k: k, idx: h.list.length - 1 };
     save();
   }
+  $('rpeRow').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rpe]'); if (!b) return;
+    var val = b.getAttribute('data-rpe');
+    document.querySelectorAll('#rpeRow [data-rpe]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    if (lastHistEntry && st.hist[lastHistEntry.k] && st.hist[lastHistEntry.k].list && st.hist[lastHistEntry.k].list[lastHistEntry.idx]) {
+      st.hist[lastHistEntry.k].list[lastHistEntry.idx].rpe = val;
+      save();
+    }
+  });
   function streaks() {
     var nums = Object.keys(st.hist).map(knum).sort(function (a, b) { return a - b; });
     var best = 0, run_ = 0, prev = null;
@@ -1293,7 +1342,7 @@
     var box = $('calDetail'); if (!box) return;
     if (!selDay || !st.hist[selDay]) { box.hidden = true; return; }
     var h = st.hist[selDay], list = Array.isArray(h.list) ? h.list : [];
-    var items = list.length ? '<ul style="margin:6px 0 0;padding-left:18px">' + list.map(function (x) { return '<li>' + esc(x.name) + ' (' + x.min + ' min)</li>'; }).join('') + '</ul>' : '';
+    var items = list.length ? '<ul style="margin:6px 0 0;padding-left:18px">' + list.map(function (x) { return '<li>' + esc(x.name) + ' (' + x.min + ' min' + (x.rpe ? ' · ' + esc(x.rpe) : '') + ')</li>'; }).join('') + '</ul>' : '';
     box.innerHTML = '<b>' + selDay + '</b> · ' + h.n + (h.n === 1 ? ' entreno' : ' entrenos') + ' · ' + Math.round(h.sec / 60) + ' min' + items;
     box.hidden = false;
   }

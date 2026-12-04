@@ -50,7 +50,7 @@
     rope: 'rope', squatjump: 'none', climbers: 'none',
     jabcross: 'none', hook: 'none', uppercut: 'none', slip: 'none', boxstep: 'none',
     airsquat: 'none', burpee: 'none', deadbug: 'none', pullup: 'bar', wallsit: 'none',
-    grip: 'grip', kbswing: 'kb', bandrow: 'bands'
+    grip: 'grip', kbswing: 'kb', bandrow: 'bands', medballslam: 'medball', stepup: 'step', lsit: 'parallettes'
   };
 
   var EQ_NAMES = {
@@ -94,12 +94,12 @@
   }
 
   var EQ_EXTRAS = {
-    lun: { dumbbells: ['chestpress', 'flies', 'triext'], chair: ['dips'], bench: ['chestpress', 'flies', 'dips'], bands: ['pushup', 'triext'], parallettes: ['pushup', 'dips'], vest: ['pushup'] },
-    mar: { dumbbells: ['goblet', 'lunge', 'rdl', 'calf'], kb: ['kbswing', 'goblet', 'rdl', 'lunge'], step: ['lunge', 'calf', 'squatjump'], mat: ['bridge', 'sidekick'], vest: ['airsquat', 'lunge'], grip: ['grip'] },
-    mie: { chair: ['situp'], wheel: ['wheel'], mat: ['legraise', 'bicycle', 'deadbug', 'sideplank', 'plank'], medball: ['situp', 'bicycle'], parallettes: ['legraise', 'plank'] },
+    lun: { dumbbells: ['chestpress', 'flies', 'triext'], chair: ['dips'], bench: ['chestpress', 'flies', 'dips'], bands: ['pushup', 'triext'], parallettes: ['lsit', 'pushup', 'dips'], vest: ['pushup'] },
+    mar: { dumbbells: ['goblet', 'lunge', 'rdl', 'calf'], kb: ['kbswing', 'goblet', 'rdl', 'lunge'], step: ['stepup', 'lunge', 'calf', 'squatjump'], mat: ['bridge', 'sidekick'], vest: ['airsquat', 'lunge'], grip: ['grip'] },
+    mie: { chair: ['situp'], wheel: ['wheel'], mat: ['legraise', 'bicycle', 'deadbug', 'sideplank', 'plank'], medball: ['medballslam', 'situp', 'bicycle'], parallettes: ['lsit', 'legraise', 'plank'] },
     jue: { dumbbells: ['row1', 'row2', 'curl', 'hammer'], bar: ['pullup'], bands: ['bandrow', 'row2', 'curl', 'latraise'], mat: ['superman', 'deadbug'], grip: ['grip'] },
-    vie: { dumbbells: ['shpress', 'latraise', 'frontraise'], kb: ['kbswing', 'goblet', 'shpress'], bands: ['bandrow', 'shpress', 'latraise'], wheel: ['wheel'], chair: ['situp'], medball: ['burpee', 'squatjump'] },
-    sab: { rope: ['rope'], step: ['squatjump', 'climbers'], medball: ['burpee', 'squatjump'], vest: ['burpee', 'climbers'] }
+    vie: { dumbbells: ['shpress', 'latraise', 'frontraise'], kb: ['kbswing', 'goblet', 'shpress'], bands: ['bandrow', 'shpress', 'latraise'], step: ['stepup'], wheel: ['wheel'], chair: ['situp'], medball: ['medballslam', 'burpee', 'squatjump'] },
+    sab: { rope: ['rope'], step: ['stepup', 'squatjump', 'climbers'], medball: ['medballslam', 'burpee', 'squatjump'], vest: ['burpee', 'climbers'] }
   };
 
   var FULLBODY = ['pushup', 'airsquat', 'bridge', 'superman', 'bicycle', 'plank', 'burpee', 'climbers'];
@@ -241,7 +241,10 @@
     pullup: { t: ['Cuélgate con las manos un poco más abiertas que los hombros y los brazos extendidos.', 'Sube llevando los codos hacia abajo hasta pasar la barra con la barbilla.', 'Baja lento hasta extender los brazos.'], e: 'Usar impulso o bajar de golpe.' },
     wallsit: { t: ['Espalda pegada a la pared y pies a la anchura de la cadera, un poco adelante.', 'Baja hasta que cadera, rodillas y tobillos estén a unos 90° (si recién empiezas, no hace falta llegar).', 'Rodillas sobre los pies, sin cerrarse ni pasar la punta.'], e: 'Dejar que las rodillas se cierren hacia adentro.' },
     kbswing: { t: ['Empuja la cadera atrás manteniendo la espalda recta, no bajes en sentadilla.', 'Impulsa la cadera al frente con fuerza apretando glúteos y abdomen.', 'Los brazos solo guían la pesa rusa hasta la altura del pecho.'], e: 'Redondear la espalda baja o levantar la pesa con los hombros.' },
-    bandrow: { t: ['Mantén el pecho erguido y los hombros abajo, lejos de las orejas.', 'Jala los codos hacia atrás pegados al cuerpo juntando los omóplatos.', 'Regresa controlado manteniendo tensión en la banda.'], e: 'Encoger los hombros o balancear el tronco hacia atrás.' }
+    bandrow: { t: ['Mantén el pecho erguido y los hombros abajo, lejos de las orejas.', 'Jala los codos hacia atrás pegados al cuerpo juntando los omóplatos.', 'Regresa controlado manteniendo tensión en la banda.'], e: 'Encoger los hombros o balancear el tronco hacia atrás.' },
+    medballslam: { t: ['Eleva el balón por encima de la cabeza estirando todo el cuerpo.', 'Lánzalo con fuerza contra el piso usando abdomen y cadera.', 'Flexiona las rodillas para recogerlo con la espalda recta.'], e: 'Doblar solo la espalda baja al recoger el balón.' },
+    stepup: { t: ['Apoya toda la planta del pie sobre el cajón.', 'Impúlsate con la pierna de arriba sin saltar con la de atrás.', 'Alterna o controla la bajada suavemente.'], e: 'Dejar que la rodilla se vaya hacia adentro al subir.' },
+    lsit: { t: ['Empuja los hombros hacia abajo alejándolos de las orejas.', 'Aprieta el abdomen y eleva las piernas extendidas al frente.', 'Si cuesta mucho, mantén las rodillas ligeramente flexionadas.'], e: 'Encoger los hombros o arquear la espalda baja.' }
   };
 
   root.LochData = {

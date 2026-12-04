@@ -56,8 +56,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid currentColor; out
 .sexsw button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); padding: 3px; }
 .tabs.t3 { grid-template-columns: 1fr 1fr 1fr; }
+.tabs.t4 { grid-template-columns: repeat(4, 1fr); }
 .tabs button { height: 42px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-family: var(--disp); font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; font-size: 1.05rem; }
 .tabs.t3 button { height: 36px; font-size: 0.92rem; letter-spacing: 0.1em; }
+.tabs.t4 button { height: 36px; font-size: 0.78rem; letter-spacing: 0.05em; padding: 0 2px; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 
 /* ---------- Ajustes rápidos ---------- */
@@ -391,4 +393,7 @@ body:not([data-screen="setup"]) .bnav { display: none; }
 .tempo-box { display: flex; flex-direction: column; gap: 8px; }
 .plan-pill.active { background: var(--work); color: var(--on-work); }
 .chip.pro-lock { opacity: 0.78; }
+.rpebox { display: flex; flex-direction: column; gap: 6px; }
+#done .rpebox .chip { background: rgba(0,0,0,0.12); color: inherit; border-color: currentColor; }
+#done .rpebox .chip[aria-pressed="true"] { background: var(--p-fg); color: var(--p-bg); }
 @media (prefers-reduced-motion: reduce) { body, .dial, .sbtn, .cta, .pbtn, .fig { transition: none; } }
