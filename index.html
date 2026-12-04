@@ -26,6 +26,7 @@
         <div class="sexsw" role="group" aria-label="Figura de los ejercicios"></div>
         <button id="voice" class="iconbtn" type="button" aria-pressed="true" aria-label="Voz: activada"></button>
         <button id="sound" class="iconbtn" type="button" aria-pressed="true" aria-label="Sonido y vibración: activados"></button>
+        <button id="profileBtn" class="iconbtn" type="button" aria-label="Perfil y plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0114 0"/></svg></button>
       </div>
     </header>
 
@@ -49,7 +50,7 @@
           <button id="streakCard" class="streak-pill" type="button" aria-label="Ver progreso e historial"></button>
         </div>
         <h1 class="hero-title">Temporizador de ejercicios</h1>
-        <p class="hero-sub">Elige cómo quieres entrenar hoy</p>
+        <p class="hero-sub" id="heroSub">Elige cómo quieres entrenar hoy</p>
       </div>
 
       <div class="hcards">
@@ -325,6 +326,24 @@
       <div class="chartbox"><svg id="prSvg" viewBox="0 0 300 100" preserveAspectRatio="none"></svg></div>
       <div id="prList" style="margin-bottom:12px"></div>
       <button id="prClose" class="cta" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PERFIL Y PLAN -->
+  <div class="tipm" id="profileModal" hidden role="dialog" aria-modal="true" aria-labelledby="profTitle">
+    <div class="tipc">
+      <div class="k">Tu cuenta</div>
+      <h3 id="profTitle">Perfil y plan</h3>
+      <div class="logrow"><span class="k">Nombre</span><input id="profName" class="prof-in" maxlength="24" placeholder="Tu nombre"></div>
+      <div class="logrow"><span class="k">Objetivo</span><select id="profGoal" class="prof-in"><option value="Salud y energía">Salud y energía</option><option value="Ganar fuerza">Ganar fuerza</option><option value="Bajar de peso">Bajar de peso</option><option value="Resistencia">Resistencia</option></select></div>
+      <div class="logrow"><span class="k">Plan actual</span><button id="profPlan" class="plan-pill" type="button">Gratis</button></div>
+      <div class="pro-table">
+        <div><b>Plan Gratis</b><span>Rutina rápida básica, Intervalos, racha semanal</span></div>
+        <div><b>LOCH Fit PRO</b><span>Personalizado semanal, Reps con tempo guiado, EMOM/AMRAP, 14 implementos, Programas 4 sem. y gráficas PR</span></div>
+      </div>
+      <p class="tipw">Tus datos se guardan localmente en este dispositivo. La sincronización en la nube llegará próximamente.</p>
+      <button id="profSave" class="cta" type="button">Guardar</button>
+      <button id="profClose" class="sec" type="button" style="margin-top:8px;width:100%">Cerrar</button>
     </div>
   </div>
 

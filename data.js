@@ -7,6 +7,7 @@
     work: { t: 'Trabajo', min: 5, max: 600, step: 5, unit: 'seg', dot: 'var(--work)' },
     rest: { t: 'Descanso', min: 0, max: 600, step: 5, unit: 'seg', dot: 'var(--rest)' },
     sets: { t: 'Series', min: 1, max: 99, step: 1, unit: 'series', dot: 'var(--ink)' },
+    reps: { t: 'Repeticiones', min: 1, max: 100, step: 1, unit: 'reps', dot: 'var(--work)' },
     rounds: { t: 'Rondas', min: 1, max: 30, step: 1, unit: 'rondas', dot: 'var(--ink)' },
     emom: { t: 'Cada intervalo', min: 20, max: 180, step: 10, unit: 'seg', dot: 'var(--work)' },
     amrap: { t: 'Duración total', min: 60, max: 1800, step: 60, unit: 'seg', dot: 'var(--work)' }

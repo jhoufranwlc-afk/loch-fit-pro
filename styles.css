@@ -377,4 +377,15 @@ body:not([data-screen="setup"]) .bnav { display: none; }
 .wdays button.rest i { background: var(--muted); opacity: 0.45; }
 .wdays button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .wdays button.today { outline: 2px solid var(--work); outline-offset: 1px; }
+#run[data-exmode="reps"] .dial { --ring: min(34vw, 15vh, 155px); }
+#run[data-exmode="reps"] .fig { flex: 2 1 170px; }
+#run[data-exmode="reps"] .fig svg { max-height: 290px; }
+.modesw { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 2px; }
+.modesw button { border: 1.5px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 9px; padding: 6px 8px; font-family: var(--disp); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.86rem; }
+.modesw button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.prof-in { width: 175px; height: 40px; border-radius: 10px; border: 1.5px solid #fff3; background: #0008; color: #fff; padding: 0 10px; font: inherit; font-size: 0.92rem; }
+.plan-pill { border: 1.5px solid var(--work); background: rgba(255,90,31,0.18); color: #fff; border-radius: 999px; padding: 6px 14px; font-family: var(--disp); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.92rem; }
+.pro-table { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+.pro-table div { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.pro-table b { font-family: var(--disp); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.98rem; color: #ffd60a; }
 @media (prefers-reduced-motion: reduce) { body, .dial, .sbtn, .cta, .pbtn, .fig { transition: none; } }
