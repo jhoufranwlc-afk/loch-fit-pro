@@ -90,6 +90,7 @@
   function dumb(c, type) {
     if (type === 'o') return circle(c, 6.4, ' ' + OUT);
     if (type === 'g') return circle(c, 8.6, ' ' + OUT) + '<circle cx="' + n1(c[0]) + '" cy="' + n1(-c[1]) + '" r="3.6" fill="var(--acc,#fff)"/>';
+    if (type === 'kb') return '<path d="M' + n1(c[0] - 4.5) + ' ' + n1(-c[1] + 2) + ' A4.5 4.5 0 0 1 ' + n1(c[0] + 4.5) + ' ' + n1(-c[1] + 2) + '" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>' + circle([c[0], c[1] - 8], 7.4, ' ' + OUT);
     var vert = type === 'v', ax = vert ? 0 : 9, ay = vert ? 9 : 0, px = vert ? 6 : 0, py = vert ? 0 : 6;
     var e1 = [c[0] - ax, c[1] - ay], e2 = [c[0] + ax, c[1] + ay], s = '';
     function ln(a, b, w, col) { return '<line x1="' + n1(a[0]) + '" y1="' + n1(-a[1]) + '" x2="' + n1(b[0]) + '" y2="' + n1(-b[1]) + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
@@ -140,7 +141,7 @@
     sideplank: ['core'], plank: ['core'], row1: ['back', 'bi'], row2: ['back', 'bi'], superman: ['back', 'glute'], curl: ['bi'], hammer: ['bi', 'grip'],
     shpress: ['shoulder', 'tri'], latraise: ['shoulder'], frontraise: ['shoulder'], rope: ['calf', 'shoulder'], squatjump: ['quad', 'glute', 'calf'],
     climbers: ['core', 'shoulder'], jabcross: ['shoulder', 'arm'], hook: ['shoulder', 'core'], uppercut: ['shoulder', 'arm', 'core'], slip: ['core'], boxstep: ['calf'],
-    airsquat: ['quad', 'glute'], burpee: ['full'], deadbug: ['core'], pullup: ['back', 'bi'], wallsit: ['quad'], grip: ['grip'] };
+    airsquat: ['quad', 'glute'], burpee: ['full'], deadbug: ['core'], pullup: ['back', 'bi'], wallsit: ['quad'], grip: ['grip'], kbswing: ['glute', 'ham', 'core'], bandrow: ['back', 'bi'] };
   var MUSN = { chest: 'Pecho', back: 'Espalda', shoulder: 'Hombros', bi: 'Bíceps', tri: 'Tríceps', arm: 'Brazos', core: 'Abdomen', glute: 'Glúteos', quad: 'Cuádriceps',
     ham: 'Isquios', calf: 'Pantorrillas', grip: 'Antebrazo y agarre', full: 'Cuerpo completo', leg: 'Piernas' };
   function muscles(id) { return (MUS[id] || []).map(function (k) { return MUSN[k]; }); }
@@ -483,6 +484,18 @@
       A: P(STAND, { hip: [-26, 40], sh: [-26, 82], hd: 0, hand: [4, 48], foot: [8, R], fd: 90, ek: [-1, 0], kk: [1, 0.2] }),
       B: P(STAND, { hip: [-26, 41], sh: [-26, 83], hd: 0, hand: [4, 48], foot: [8, R], fd: 90, ek: [-1, 0], kk: [1, 0.2] }),
       bg: function () { return '<g stroke="currentColor" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"><line x1="-40" y1="0" x2="-40" y2="-130"/></g>'; }, ext: [-46, 40, 0, 130] },
+
+    { id: 'kbswing', name: 'Swing con pesa rusa', grp: 'Piernas', view: 'side', T: 1800, d: [40, 30, 3], db: 'kb',
+      A: P(HINGE, { hr: [-14, -42], ek: [-1, 0] }),
+      B: P(STAND, { hr: [46, -2], ek: [-1, 0] }) },
+    { id: 'bandrow', name: 'Remo con banda elástica', grp: 'Espalda y bíceps', view: 'side', T: 2200, d: [40, 30, 3],
+      A: P(STAND, { hip: [-4, 62], t: 175, hr: [44, -4], ek: [-1, 0], kk: [1, 0.3] }),
+      B: P(STAND, { hip: [-4, 62], t: 175, hr: [10, -14], ek: [-1, 0], kk: [1, 0.3] }),
+      fg: function (J) {
+        var anc = [74, 96], h = J.armN[2];
+        return '<line x1="74" y1="0" x2="74" y2="-125" stroke="currentColor" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>' +
+          '<line x1="' + n1(h[0]) + '" y1="' + n1(-h[1]) + '" x2="' + anc[0] + '" y2="' + (-anc[1]) + '" stroke="var(--acc,currentColor)" stroke-width="3" stroke-linecap="round"/>';
+      }, ext: [-36, 82, 0, 130] },
 
     { id: 'victory', name: 'Victoria', grp: 'Calistenia', hide: true, T: 5200, d: [30, 0, 1],
       view: function (p) { return p < VSPLIT ? 'side' : 'front'; },
