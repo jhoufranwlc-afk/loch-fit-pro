@@ -7,7 +7,7 @@
   var KEY = 'loch-fit-pro-v1', KEY1 = 'loch-timer-v1', KEY_RUN = 'loch-fit-pro-run-v1';
   var st = {
     cfg: { prep: 5, work: 30, rest: 15, sets: 5, emom: 60, rounds: 10, amrap: 600 },
-    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', qkMode: 'time', routines: null, custom: null, hist: {}, dur: 30,
+    qmode: 'int', sound: true, sex: 'm', tab: 'h', rsub: 'mine', qkMode: 'time', tempo: 'norm', repVoice: true, routines: null, custom: null, hist: {}, dur: 30,
     profile: { name: '', goal: 'Salud y energía', plan: 'free' },
     goal: 4, voice: true, warm: true, stretch: true, logs: {}, prog: null,
     eq: { dumbbells: false, chair: false, wheel: false, rope: false, bar: false, grip: false, mat: false, kb: false, bands: false, step: false, vest: false, bench: false, parallettes: false, medball: false },
@@ -86,6 +86,8 @@
       if (s.eq && typeof s.eq === 'object') Object.keys(st.eq).forEach(function (k) { if (typeof s.eq[k] === 'boolean') st.eq[k] = s.eq[k]; });
       if (Array.isArray(s.plates)) st.plates = s.plates.filter(function (n) { return typeof n === 'number' && n > 0 && n <= 50; }).slice(0, 20);
       if (s.qkMode === 'reps' || s.qkMode === 'time') st.qkMode = s.qkMode;
+      if (s.tempo === 'slow' || s.tempo === 'norm' || s.tempo === 'fast') st.tempo = s.tempo;
+      if (typeof s.repVoice === 'boolean') st.repVoice = s.repVoice;
       if (s.profile && typeof s.profile === 'object') st.profile = { name: String(s.profile.name || '').slice(0, 24), goal: String(s.profile.goal || 'Salud y energía'), plan: s.profile.plan === 'pro' ? 'pro' : 'free' };
     }
     if (!st.routines) st.routines = D.defaults();
@@ -95,6 +97,12 @@
   load();
 
   /* ---------- Línea de tiempo ---------- */
+  function repDurationMs(exId) {
+    var base = exId ? FIG.T(exId) : 2400;
+    if (st.tempo === 'slow') return Math.max(3200, Math.round(base * 1.65));
+    if (st.tempo === 'fast') return Math.max(1800, Math.round(base * 1.0));
+    return Math.max(2600, Math.round(base * 1.35));
+  }
   function tlOf(r) {
     if (r.qmode === 'emom') {
       var tlE = [];
@@ -119,7 +127,7 @@
       var s = q.s; en++;
       for (var set = 1; set <= s.sets; set++) {
         var isReps = s.mode === 'reps' && s.ex;
-        var repMs = isReps ? Math.max(2600, Math.round(FIG.T(s.ex) * 1.35)) : 0;
+        var repMs = isReps ? repDurationMs(s.ex) : 0;
         var repsN = isReps ? (s.reps || 12) : 0;
         tl.push({ k: 'work', dur: isReps ? repsN * repMs : s.work * 1000, mode: isReps ? 'reps' : 'time', reps: repsN, repMs: repMs, ex: s.ex, name: s.ex ? exName(s.ex) : 'Trabajo', set: set, sets: s.sets, en: en, ntot: ntot, round: q.rd, rounds: q.rds, wi: wi++ });
         var last = qi === seq.length - 1 && set === s.sets;
@@ -995,7 +1003,10 @@
       var elapsed = Math.max(0, run.dur - rem);
       var repIdx = Math.min(e.reps, Math.floor(elapsed / e.repMs) + 1);
       if (repIdx !== lastRep) {
-        if (lastRep !== -1 && !run.paused) SND.tick();
+        if (lastRep !== -1 && !run.paused) {
+          SND.tick();
+          if (st.voice && st.repVoice && repIdx >= 2) speak(String(repIdx));
+        }
         lastRep = repIdx;
         var rtxt = repIdx + '/' + e.reps;
         $('num').textContent = rtxt;
@@ -1367,6 +1378,12 @@
     $('durs').innerHTML = [10, 20, 30, 45].map(function (m) { return '<button class="chip" type="button" data-dur="' + m + '" aria-pressed="' + (st.dur === m) + '">' + m + ' min</button>'; }).join('');
     if ($('qk-time')) $('qk-time').setAttribute('aria-selected', String(st.qkMode !== 'reps'));
     if ($('qk-reps')) $('qk-reps').setAttribute('aria-selected', String(st.qkMode === 'reps'));
+    if ($('qkTempoBox')) $('qkTempoBox').hidden = st.qkMode !== 'reps';
+    document.querySelectorAll('#qkTempos [data-tempo]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tempo') === st.tempo)); });
+    if ($('repVoiceBtn')) {
+      $('repVoiceBtn').setAttribute('aria-pressed', String(st.repVoice));
+      $('repVoiceBtn').textContent = st.repVoice ? '✓ Conteo por voz: 1, 2, 3...' : 'Conteo por voz: desactivado';
+    }
     var r = D.todayRoutine(st.dur, st), seen = {}, uniq = 0;
     r.steps.forEach(function (x) { if (!seen[x.ex]) { seen[x.ex] = 1; uniq++; } });
     var wMin = stepsMin(D.warmSteps(st.dur)), sMin = stepsMin(D.stretchSteps(st.dur));
@@ -1380,6 +1397,13 @@
   $('qkModes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-qkm]'); if (!b) return;
     st.qkMode = b.getAttribute('data-qkm'); save(); paintToday();
+  });
+  $('qkTempos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tempo]'); if (!b) return;
+    st.tempo = b.getAttribute('data-tempo'); save(); paintToday();
+  });
+  $('repVoiceBtn').addEventListener('click', function () {
+    st.repVoice = !st.repVoice; save(); paintToday();
   });
   function paintPacks() {
     if ($('caliCardMeta')) $('caliCardMeta').textContent = 'Peso corporal, 3 rondas · ' + Math.round(totalSec(D.packR('cali')) / 60) + ' min';

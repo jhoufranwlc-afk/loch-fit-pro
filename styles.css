@@ -388,4 +388,5 @@ body:not([data-screen="setup"]) .bnav { display: none; }
 .pro-table { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
 .pro-table div { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
 .pro-table b { font-family: var(--disp); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.98rem; color: #ffd60a; }
+.tempo-box { display: flex; flex-direction: column; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { body, .dial, .sbtn, .cta, .pbtn, .fig { transition: none; } }

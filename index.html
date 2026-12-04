@@ -180,6 +180,14 @@
       <button id="qk-time" type="button" role="tab" data-qkm="time" aria-selected="true">Por tiempo</button>
       <button id="qk-reps" type="button" role="tab" data-qkm="reps" aria-selected="false">Por repeticiones</button>
     </div>
+    <div id="qkTempoBox" class="tempo-box" hidden>
+      <div class="durs" id="qkTempos" role="group" aria-label="Velocidad del ritmo">
+        <button class="chip" type="button" data-tempo="slow" aria-pressed="false">Lento</button>
+        <button class="chip" type="button" data-tempo="norm" aria-pressed="true">Normal</button>
+        <button class="chip" type="button" data-tempo="fast" aria-pressed="false">Rápido</button>
+      </div>
+      <button class="chip" type="button" id="repVoiceBtn" aria-pressed="true">✓ Conteo por voz: 1, 2, 3...</button>
+    </div>
     <div class="hd">4. Calentamiento y estiramiento</div>
     <div class="wsgrid" id="wsRow" role="group" aria-label="Calentamiento y estiramiento"></div>
     <div class="rlist" id="todayList"></div>
