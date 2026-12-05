@@ -265,7 +265,7 @@
   function keys(K, p) { var n = K.length - 1, x = p * n, i = Math.min(n - 1, Math.floor(x)), f = x - i; return mix(K[i], K[i + 1], 0.5 - 0.5 * Math.cos(Math.PI * f)); }
   var BU_S0 = { hip: [0, 66], sh: [0, 108], hd: 0, hand: [4, 60], foot: [0, R], fd: 90, ek: [-1, 0], kk: [1, 0.2] };
   var BU_S1 = { hip: [-30, 34], sh: shOf([-30, 34], 115), hd: 10, hand: [18, 6], foot: [-6, R], fd: 90, ek: [0, 1], kk: [1, 0.3] };
-  var BU_S2 = { hip: pu0.hip, sh: pu0.sh, hd: -12, hand: [pu0.sh[0], R], foot: pu0.foot, fd: 20, ek: [-1, -1], kk: [0, 1] };
+  var BU_S2 = { hip: pu0.hip, sh: pu0.sh, hd: -12, hand: [pu0.sh[0], R], foot: pu0.foot, fd: 20, ek: [-1, -1], kk: [1, 0] };
   var BU_S3 = { hip: [0, 92], sh: [0, 134], hd: 0, hand: [3, 180], foot: [0, 26], fd: 140, ek: [-1, 0], kk: [1, 0.2] };
   var BURPEE = [BU_S0, BU_S1, BU_S2, BU_S2, BU_S1, BU_S3, BU_S0];
 
@@ -284,7 +284,7 @@
   }
   var BU_S1b = { hip: [-34, 27], sh: shOf([-34, 27], 120), hd: 12, hand: [14, 6], foot: [-8, R], fd: 90, ek: [0, 1], kk: [1, 0.3] };
   var BU_L = { hip: [-6, 44], sh: shOf([-6, 44], 160), hd: 0, hand: [-18, 46], foot: [0, R], fd: 90, ek: [-1, 0], kk: [1, 0.4] };
-  var BU_S2b = { hip: [pu0.hip[0], pu0.hip[1] + 5], sh: pu0.sh, hd: -12, hand: [pu0.sh[0], R], foot: pu0.foot, fd: 20, ek: [-1, -1], kk: [0, 1] };
+  var BU_S2b = { hip: [pu0.hip[0], pu0.hip[1] + 5], sh: pu0.sh, hd: -12, hand: [pu0.sh[0], R], foot: pu0.foot, fd: 20, ek: [-1, -1], kk: [1, 0] };
   var BURPEE_T = [
     { at: 0.00, k: BU_S0 }, { at: 0.10, k: BU_S0 }, { at: 0.20, k: BU_S1 }, { at: 0.29, k: BU_S2b }, { at: 0.34, k: BU_S2 },
     { at: 0.40, k: BU_S2 }, { at: 0.50, k: BU_S1b }, { at: 0.58, k: BU_S1 }, { at: 0.70, k: BU_S3 }, { at: 0.80, k: BU_L }, { at: 0.90, k: BU_S0 }, { at: 1.00, k: BU_S0 }
