@@ -1,6 +1,6 @@
 // Guarda la app (y su tipografía) en el teléfono para que abra sin internet.
 // Si cambias algún archivo, sube el número de versión (v1 -> v2) para que se actualice.
-var CACHE = 'loch-fit-pro-v26';
+var CACHE = 'loch-fit-pro-v29';
 var FILES = [
   './', 'index.html', 'styles.css', 'figures.js', 'data.js', 'app.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
@@ -24,6 +24,11 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(function (hit) { return hit || fetch(e.request); })
+    caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(e.request).catch(function () {
+        if (e.request.mode === 'navigate') return caches.match('index.html');
+      });
+    })
   );
 });

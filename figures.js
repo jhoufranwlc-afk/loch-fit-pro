@@ -256,7 +256,7 @@
   var PLK = { hd: -12, fd: 20, ek: [-1, -1], kk: [0, 1] };
   var sp0 = lineAnk([30, 29], 8), sp1 = lineAnk([30, 29], 8);
   var fp0 = lineAnk([27, 29], 15), fp1 = lineAnk([27, 30], 15);
-  var CL = { hip: [-4.6, 39.1], t: 105, hand: [36, R], hd: -12, fd: 20, ek: [-1, 0], kk: [1, 1], kk2: [1, 1] };
+  var CL = { hip: [-4.6, 39.1], t: 105, hand: [36, R], hd: -12, fd: 20, ek: [-1, 0], kk: [1, 0], kk2: [1, 0] };
 
   function shOf(h, t) { var v = dirv(t); return [h[0] + v[0] * TOR, h[1] + v[1] * TOR]; }
   var BX = { hip: [0, 62], t: 175, hd: 0, foot: [14, R], foot2: [-16, R], fd: 90, fd2: 90, kk: [1, 0.3], kk2: [1, 0.3], ek: [0, -1], ek2: [0, -1], hr: [16, 2], hr2: [16, 2] };
@@ -432,7 +432,11 @@
       A: P(STAND, { hip: [-26, 40], t: 145, hr: [-28, -22], ek: [-1, 0], kk: [1, 0.3] }),
       B: P(STAND, { hip: [0, 92], t: 180, hr: [3, 47], foot: [0, 26], fd: 140, ek: [-1, 0], kk: [1, 0.2] }) },
     { id: 'climbers', name: 'Escaladores', grp: 'Cardio', view: 'side', T: 1000, d: [30, 30, 3],
-      A: P(CL, { foot: [12, 22], foot2: [-64, 15] }), B: P(CL, { foot: [-64, 15], foot2: [12, 22] }) },
+      fn: function (p) {
+        var s = 0.5 - 0.5 * Math.cos(2 * Math.PI * p);
+        function legPos(q) { return [-65 + 65 * q, 13 + 3 * q + 12 * Math.sin(Math.PI * q)]; }
+        return P(CL, { foot: legPos(1 - s), foot2: legPos(s) });
+      } },
 
     { id: 'jabcross', name: 'Jab y cruzado', grp: 'Boxeo', view: 'side', T: 1400, d: [45, 15, 3], db: 'g',
       fn: function (p) {

@@ -99,7 +99,8 @@
     mie: { chair: ['situp'], wheel: ['wheel'], mat: ['legraise', 'bicycle', 'deadbug', 'sideplank', 'plank'], medball: ['medballslam', 'situp', 'bicycle'], parallettes: ['lsit', 'legraise', 'plank'] },
     jue: { dumbbells: ['row1', 'row2', 'curl', 'hammer'], bar: ['pullup'], bands: ['bandrow', 'row2', 'curl', 'latraise'], mat: ['superman', 'deadbug'], grip: ['grip'] },
     vie: { dumbbells: ['shpress', 'latraise', 'frontraise'], kb: ['kbswing', 'goblet', 'shpress'], bands: ['bandrow', 'shpress', 'latraise'], step: ['stepup'], wheel: ['wheel'], chair: ['situp'], medball: ['medballslam', 'burpee', 'squatjump'] },
-    sab: { rope: ['rope'], step: ['stepup', 'squatjump', 'climbers'], medball: ['medballslam', 'burpee', 'squatjump'], vest: ['burpee', 'climbers'] }
+    sab: { rope: ['rope'], step: ['stepup', 'squatjump', 'climbers'], medball: ['medballslam', 'burpee', 'squatjump'], vest: ['burpee', 'climbers'] },
+    dom: { dumbbells: ['goblet', 'chestpress', 'row1', 'shpress'], kb: ['kbswing', 'goblet'], bands: ['bandrow', 'shpress'], bar: ['pullup'], wheel: ['wheel'], step: ['stepup'], medball: ['medballslam'], parallettes: ['lsit'], rope: ['rope'], chair: ['dips'], grip: ['grip'], bench: ['chestpress'], vest: ['pushup'], mat: ['plank', 'bridge'] }
   };
 
   var FULLBODY = ['pushup', 'airsquat', 'bridge', 'superman', 'bicycle', 'plank', 'burpee', 'climbers'];

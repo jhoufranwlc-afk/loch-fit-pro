@@ -1,7 +1,8 @@
 {
-  "name": "LOCH Fit PRO",
+  "name": "LOCH Fit PRO — Temporizador de Ejercicios",
   "short_name": "LOCH Fit PRO",
-  "description": "Temporizador de intervalos para entrenar: trabajo, descanso y series.",
+  "description": "Temporizador de ejercicios e intervalos HIIT, Tabata, EMOM, AMRAP y For Time para entrenar en casa por tiempo o repeticiones.",
+  "categories": ["fitness", "health", "sports"],
   "lang": "es",
   "start_url": "./",
   "scope": "./",

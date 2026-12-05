@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jhoufranwlc-afk.github.io/loch-fit-pro/sitemap.xml
